@@ -1,338 +1,1201 @@
 ```html
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>IRON & PACE — 개인 운동 기록</title>
 
   <!-- PWA Standalone & Mobile Fullscreen Meta Tags -->
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#0B0E14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IRON & PACE" />
   <meta name="application-name" content="IRON & PACE" />
 
-  <!-- Embedded SVG Favicon (Obsidian + Electric Lime Barbell + Cyber Cyan Pace Bolt) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b0e14'/%3E%3Cstop offset='100%25' stop-color='%23151b28'/%3E%3C/linearGradient%3E%3ClinearGradient id='rim' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23334155'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='14' y='14' width='484' height='484' rx='100' fill='none' stroke='url(%23rim)' stroke-width='8'/%3E%3Cg fill='%23a3e635'%3E%3Crect x='116' y='242' width='280' height='28' rx='14'/%3E%3Crect x='84' y='168' width='40' height='176' rx='14'/%3E%3Crect x='134' y='194' width='30' height='124' rx='12'/%3E%3Crect x='388' y='168' width='40' height='176' rx='14'/%3E%3Crect x='348' y='194' width='30' height='124' rx='12'/%3E%3C/g%3E%3Cpath d='M282 114 L214 268 L266 268 L230 398 L314 236 L260 236 Z' fill='%2322d3ee' stroke='%230b0e14' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Pretendard & Inter Fonts -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          colors: {
-            gymBg: '#0b0e14',
-            gymCard: '#131926',
-            gymCardHover: '#1a2233',
-            gymBorder: '#232c3d',
-            limeAccent: '#a3e635',
-            cyanAccent: '#22d3ee',
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Embedded SVG Favicon (Obsidian + Electric Lime Barbell + Cyber Cyan Bolt) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230B0E14'/%3E%3Cstop offset='100%25' stop-color='%23161D2B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='14' y='14' width='484' height='484' rx='100' fill='none' stroke='%232A3548' stroke-width='8'/%3E%3Cg fill='%23C6FF00'%3E%3Crect x='116' y='242' width='280' height='28' rx='14'/%3E%3Crect x='84' y='168' width='40' height='176' rx='14'/%3E%3Crect x='134' y='194' width='30' height='124' rx='12'/%3E%3Crect x='388' y='168' width='40' height='176' rx='14'/%3E%3Crect x='348' y='194' width='30' height='124' rx='12'/%3E%3C/g%3E%3Cpath d='M282 114 L214 268 L266 268 L230 398 L314 236 L260 236 Z' fill='%2300E5FF' stroke='%230B0E14' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+    ========================================================= */
+    :root {
+      --bg-outer: #05070A;
+      --bg-app: #0B0E14;
+      --bg-card: #141923;
+      --bg-card-hover: #1A2230;
+      --bg-input: #0D1119;
+      --border: #232B3A;
+      --border-light: #2E394D;
+      --text-main: #F4F7FB;
+      --text-sub: #94A3B8;
+      --text-muted: #64748B;
+      --lime: #C6FF00;
+      --lime-dim: rgba(198, 255, 0, 0.14);
+      --lime-border: rgba(198, 255, 0, 0.35);
+      --cyan: #00E5FF;
+      --cyan-dim: rgba(0, 229, 255, 0.14);
+      --cyan-border: rgba(0, 229, 255, 0.35);
+      --amber: #FBBF24;
+      --amber-dim: rgba(251, 191, 36, 0.15);
+      --red: #F43F5E;
+      --red-dim: rgba(244, 63, 94, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+    }
+
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
+
     html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
       overscroll-behavior-y: none;
-      background-color: #06080c;
-      color: #f3f4f6;
-      font-family: "Pretendard Variable", Pretendard, Inter, -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    button:active {
+      transform: scale(0.96);
     }
-    /* Safe-Area Native App Adaptation */
-    .safe-header {
-      padding-top: calc(14px + env(safe-area-inset-top));
-    }
-    .safe-nav {
-      padding-bottom: calc(8px + env(safe-area-inset-bottom));
-    }
-    .safe-main {
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
-    }
-    /* Dark Mode Date Input Icon */
+
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(0.85);
       cursor: pointer;
     }
-    /* Smooth Fade Slide Animation */
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       APP SHELL & SAFE AREA LAYOUT
+    ========================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid rgba(35, 43, 58, 0.45);
+      border-right: 1px solid rgba(35, 43, 58, 0.45);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(35, 43, 58, 0.8);
+      padding: calc(14px + env(safe-area-inset-top)) 18px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .brand-dot.cardio {
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title span {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .date-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-up {
-      animation: fadeSlideUp 0.22s ease-out forwards;
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: -0.01em;
+    }
+
+    /* =========================================================
+       MODE SWITCHER (WEIGHT / CARDIO)
+    ========================================================= */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .mode-btn {
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .mode-btn.active-weight {
+      background: var(--lime);
+      color: #090C10;
+      box-shadow: 0 4px 16px rgba(198, 255, 0, 0.22);
+    }
+
+    .mode-btn.active-cardio {
+      background: var(--cyan);
+      color: #090C10;
+      box-shadow: 0 4px 16px rgba(0, 229, 255, 0.22);
+    }
+
+    /* =========================================================
+       3-DAY SPLIT ROUTINE BAR
+    ========================================================= */
+    .routine-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .routine-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .routine-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .routine-tab {
+      position: relative;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .routine-tab .rt-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .routine-tab .rt-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .routine-tab.active {
+      background: var(--lime-dim);
+      border-color: var(--lime);
+    }
+
+    .routine-tab.active .rt-title {
+      color: var(--lime);
+    }
+
+    .routine-tab.active .rt-sub {
+      color: #E2F89C;
+    }
+
+    .today-badge {
+      position: absolute;
+      top: -7px;
+      right: 4px;
+      background: var(--lime);
+      color: #090C10;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(198, 255, 0, 0.35);
+    }
+
+    .btn-mini {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--lime-border);
+      color: var(--text-main);
+    }
+
+    /* Exercise Shortcut Pills */
+    .pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .ex-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #D5DFEC;
+    }
+
+    .ex-pill.selected {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #090C10;
+      font-weight: 800;
+    }
+
+    .ex-pill.selected-cardio {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #090C10;
+      font-weight: 800;
+    }
+
+    .ex-pill .done-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: #090C10;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .ex-pill.selected .done-check {
+      background: #090C10;
+      color: var(--lime);
+    }
+
+    /* =========================================================
+       INPUTS & STEPPERS
+    ========================================================= */
+    .input-box {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .input-box:focus {
+      border-color: var(--lime);
+    }
+
+    .input-box.cardio-focus:focus {
+      border-color: var(--cyan);
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+    }
+
+    .date-input {
+      background: transparent;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+      text-align: right;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-btn.plus {
+      color: var(--lime);
+    }
+
+    .step-btn.wide {
+      width: 56px;
+      font-size: 13px;
+    }
+
+    .num-input {
+      width: 100%;
+      height: 46px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--lime);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       PREVIOUS RECORD BANNER
+    ========================================================= */
+    .prev-banner {
+      background: linear-gradient(135deg, rgba(198, 255, 0, 0.08), rgba(20, 25, 35, 0.95));
+      border: 1px solid var(--lime-border);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prev-banner.cardio {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(20, 25, 35, 0.95));
+      border-color: var(--cyan-border);
+    }
+
+    .prev-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tag-lime {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--lime-dim);
+      color: var(--lime);
+    }
+
+    .tag-cyan {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    .tag-pr {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .prev-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-apply-prev {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--lime-dim);
+      border: 1px solid var(--lime-border);
+      color: var(--lime);
+      white-space: nowrap;
+    }
+
+    .btn-apply-prev.cardio {
+      background: var(--cyan-dim);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    /* =========================================================
+       LIVE SET PROGRESS & 1-MINUTE REST TIMER PANEL
+    ========================================================= */
+    .set-timer-panel {
+      background: linear-gradient(180deg, #161E2B 0%, #111620 100%);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .set-progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .set-count-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .set-count-text span {
+      color: var(--lime);
+    }
+
+    .set-dots {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .set-dot {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .set-dot.completed {
+      background: var(--lime);
+      border-color: var(--lime);
+      box-shadow: 0 0 10px rgba(198, 255, 0, 0.45);
+    }
+
+    .btn-set-done {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 15px;
+      background: var(--lime);
+      color: #090C10;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(198, 255, 0, 0.24);
+    }
+
+    .btn-set-done.final-set {
+      background: linear-gradient(135deg, #C6FF00 0%, #00E5FF 100%);
+      box-shadow: 0 6px 22px rgba(0, 229, 255, 0.28);
+    }
+
+    /* Active Rest Timer Box */
+    .timer-box {
+      background: var(--bg-input);
+      border: 1px solid var(--lime-border);
+      border-radius: 15px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timer-digits {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--lime);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #1D2534;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      background: var(--lime);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .timer-ctrl-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .timer-ctrl-btn.skip {
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .btn-primary-lime {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(198, 255, 0, 0.14);
+      border: 1px solid var(--lime-border);
+      color: var(--lime);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .btn-primary-cyan {
+      width: 100%;
+      padding: 15px;
+      border-radius: 15px;
+      background: var(--cyan);
+      color: #090C10;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(0, 229, 255, 0.22);
+    }
+
+    /* =========================================================
+       RECORD CARDS & LISTS
+    ========================================================= */
+    .record-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--lime);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .record-card.cardio {
+      border-left-color: var(--cyan);
+    }
+
+    .record-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .record-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .record-metrics {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-icon-del {
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+    }
+
+    .btn-icon-del:hover {
+      color: var(--red);
+    }
+
+    /* =========================================================
+       HISTORY & STATS
+    ========================================================= */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .filter-pill {
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .filter-pill.active-all { background: #F4F7FB; color: #090C10; }
+    .filter-pill.active-weight { background: var(--lime); color: #090C10; }
+    .filter-pill.active-cardio { background: var(--cyan); color: #090C10; }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .kpi-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    /* =========================================================
+       BOTTOM NAVIGATION BAR
+    ========================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      background: rgba(20, 25, 35, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 0;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active {
+      color: var(--lime);
+    }
+
+    .nav-btn.active.cardio-accent {
+      color: var(--cyan);
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* =========================================================
+       MODALS & TOAST
+    ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 7, 10, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 22px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-inner {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #090C10;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .toast-inner.cardio { background: var(--cyan); color: #090C10; }
+    .toast-inner.error { background: var(--red); color: #FFFFFF; }
+
+    /* Routine Edit Modal Specific */
+    .weekday-chip {
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .weekday-chip.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #090C10;
+    }
+
+    .routine-edit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center selection:bg-limeAccent/30 selection:text-limeAccent">
+<body>
 
-  <!-- Mobile-First App Shell (max-width 480px) -->
-  <div class="w-full max-w-[480px] min-h-screen bg-gymBg relative flex flex-col shadow-2xl shadow-black/90 border-x border-gymBorder/40">
+  <div class="app-shell">
 
-    <!-- Sticky Top Header with Safe Area -->
-    <header class="sticky top-0 z-30 bg-gymBg/90 backdrop-blur-xl border-b border-gymBorder/70 px-5 pb-3.5 safe-header flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div id="brandDot" class="w-3 h-3 rounded-full bg-limeAccent shadow-[0_0_12px_#a3e635] transition-colors duration-300"></div>
-        <h1 class="text-lg font-extrabold tracking-tight text-white">IRON <span class="text-gray-500 font-light">&</span> PACE</h1>
+    <!-- Sticky Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div id="brandDot" class="brand-dot"></div>
+        <h1 class="brand-title">IRON <span>&</span> PACE</h1>
       </div>
-      <div id="headerDateBadge" class="text-xs font-semibold text-gray-300 bg-gymCard px-3 py-1.5 rounded-full border border-gymBorder tabular-nums">
-        오늘
-      </div>
+      <div id="headerDateBadge" class="date-pill tabular">오늘</div>
     </header>
 
-    <!-- Main Scrollable Content -->
-    <main class="flex-1 px-4 pt-4 safe-main overflow-y-auto">
+    <!-- Main Scrollable Area -->
+    <main class="app-main">
 
       <!-- =========================================================
            TAB 1: 기록하기 (LOG)
       ========================================================= -->
-      <section id="tab-log" class="space-y-4 animate-fade-up">
+      <section id="tab-log" class="tab-section">
 
-        <!-- Empty State Sample Data Banner -->
-        <div id="emptySampleBanner" class="hidden bg-gradient-to-r from-gymCard to-[#192336] border border-limeAccent/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <!-- Empty State Sample Banner -->
+        <div id="emptySampleBanner" class="card hidden" style="border-color: var(--lime-border); display:flex; align-items:center; justify-content:space-between; gap:12px;">
           <div>
-            <p class="text-sm font-bold text-white">처음이신가요?</p>
-            <p class="text-xs text-gray-400 mt-0.5">예시 기록을 채워 차트와 PR 기능을 바로 체험해 보세요.</p>
+            <div style="font-size:13px; font-weight:800;">처음이신가요?</div>
+            <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">예시 기록으로 차트와 PR을 바로 확인해 보세요.</div>
           </div>
-          <button type="button" onclick="loadSampleData()" class="shrink-0 px-3.5 py-2 rounded-xl bg-limeAccent text-black text-xs font-extrabold hover:brightness-110 active:scale-95 transition">
+          <button type="button" onclick="loadSampleData()" style="background:var(--lime); color:#090C10; font-size:12px; font-weight:900; padding:9px 13px; border-radius:11px; white-space:nowrap;">
             ✨ 예시 채우기
           </button>
         </div>
 
-        <!-- Edit Mode Banner -->
-        <div id="editModeBanner" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl px-4 py-3 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-amber-400 text-sm">✏️</span>
-            <span class="text-xs font-semibold text-amber-200">기존 기록을 수정 중입니다</span>
-          </div>
-          <button type="button" onclick="cancelEdit()" class="text-xs font-bold text-amber-300 underline underline-offset-2 px-2 py-1">취소</button>
-        </div>
-
         <!-- Mode Switcher: Weight vs Cardio -->
-        <div class="grid grid-cols-2 gap-2 p-1.5 bg-gymCard rounded-2xl border border-gymBorder">
-          <button type="button" id="modeBtnWeight" onclick="setLogMode('weight')"
-            class="py-3 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 bg-limeAccent text-black shadow-lg shadow-limeAccent/15">
+        <div class="mode-switcher">
+          <button type="button" id="modeBtnWeight" class="mode-btn active-weight" onclick="setLogMode('weight')">
             <span>🏋️</span> 웨이트
           </button>
-          <button type="button" id="modeBtnCardio" onclick="setLogMode('cardio')"
-            class="py-3 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 text-gray-400 hover:text-white">
+          <button type="button" id="modeBtnCardio" class="mode-btn" onclick="setLogMode('cardio')">
             <span>🏃</span> 유산소
           </button>
         </div>
 
-        <!-- Date Selector -->
-        <div class="bg-gymCard rounded-2xl border border-gymBorder px-4 py-3 flex items-center justify-between">
-          <label for="logDate" class="text-xs font-semibold text-gray-400">운동 날짜</label>
-          <input type="date" id="logDate" onchange="onDateChange()"
-            class="bg-transparent text-sm font-bold text-white outline-none tabular-nums text-right cursor-pointer" />
+        <!-- Date Row -->
+        <div class="card date-row">
+          <label for="logDate" class="section-label">운동 날짜</label>
+          <input type="date" id="logDate" class="date-input tabular" onchange="onDateChange()" />
         </div>
 
-        <!-- ── WEIGHT FORM ── -->
-        <div id="weightFormArea" class="space-y-4">
-          <!-- Exercise Input & Quick Chips -->
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-3">
-            <label for="weightExerciseInput" class="block text-xs font-semibold text-gray-400">운동 종목명</label>
-            <input type="text" id="weightExerciseInput" list="weightExerciseList" placeholder="종목명을 입력하거나 아래에서 선택"
-              oninput="onWeightExerciseChange()"
-              class="w-full bg-gymBg border border-gymBorder focus:border-limeAccent rounded-xl px-4 py-3 text-sm font-semibold text-white placeholder-gray-500 outline-none transition" />
-            <datalist id="weightExerciseList"></datalist>
-            <div id="weightQuickChips" class="flex flex-wrap gap-1.5 pt-1 max-h-28 overflow-y-auto no-scrollbar"></div>
+        <!-- ── WEIGHT MODE AREA ── -->
+        <div id="weightFormArea" style="display:flex; flex-direction:column; gap:14px;">
+
+          <!-- 3-Day Split Routine Selector & Exercise Shortcuts -->
+          <div class="routine-card">
+            <div class="routine-top">
+              <span class="section-label">3분할 요일 루틴 & 종목 바로가기</span>
+              <button type="button" class="btn-mini" onclick="openRoutineModal()">⚙️ 루틴 편집</button>
+            </div>
+
+            <!-- Routine Tabs: DAY 1 / DAY 2 / DAY 3 / 전체 -->
+            <div id="routineTabs" class="routine-tabs"></div>
+
+            <!-- Exercise Shortcut Pills -->
+            <div id="weightQuickChips" class="pills-wrap"></div>
+
+            <!-- Custom Exercise Direct Input -->
+            <input type="text" id="weightExerciseInput" class="input-box" placeholder="직접 종목명 입력 또는 위 바로가기 선택" oninput="onWeightExerciseChange()" />
           </div>
 
-          <!-- Previous Record & PR Banner (Weight) -->
-          <div id="weightPrevCard" class="hidden bg-[#121a14] border border-limeAccent/35 rounded-2xl p-4 space-y-2.5 animate-fade-up">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-limeAccent/20 text-limeAccent">직전 기록</span>
-                <span id="weightPrevDate" class="text-xs text-gray-400 tabular-nums"></span>
+          <!-- Previous Record & PR Banner -->
+          <div id="weightPrevCard" class="prev-banner hidden">
+            <div class="prev-top">
+              <div style="display:flex; align-items:center; gap:7px;">
+                <span class="tag-lime">직전 기록</span>
+                <span id="weightPrevDate" style="font-size:11px; color:var(--text-sub);" class="tabular"></span>
               </div>
-              <span id="weightPrBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 tabular-nums">
-                🏆 PR 0kg
-              </span>
+              <span id="weightPrBadge" class="tag-pr tabular">🏆 PR 0kg</span>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="tabular-nums">
-                <span id="weightPrevVal" class="text-xl font-extrabold text-white">0kg</span>
-                <span id="weightPrevSetsReps" class="text-sm font-semibold text-gray-300 ml-2">0세트 × 0회</span>
+            <div class="prev-bottom">
+              <div class="tabular">
+                <span id="weightPrevVal" style="font-size:20px; font-weight:900;">0kg</span>
+                <span id="weightPrevSetsReps" style="font-size:13px; font-weight:700; color:var(--text-sub); margin-left:6px;">0세트 × 0회</span>
               </div>
-              <button type="button" onclick="applyPrevWeight()"
-                class="shrink-0 px-3 py-2 rounded-xl bg-limeAccent/15 hover:bg-limeAccent/25 text-limeAccent border border-limeAccent/40 text-xs font-bold active:scale-95 transition">
-                직전 값 불러오기
-              </button>
+              <button type="button" class="btn-apply-prev" onclick="applyPrevWeight()">직전 값 불러오기</button>
             </div>
           </div>
 
-          <!-- Weight / Sets / Reps Inputs -->
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-4">
+          <!-- Weight / Target Sets / Reps Card -->
+          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
             <!-- Weight (kg) -->
             <div>
-              <div class="flex items-center justify-between mb-2">
-                <label class="text-xs font-semibold text-gray-400">무게 (kg)</label>
-                <span id="volumePreview" class="text-xs font-bold text-limeAccent tabular-nums">총 볼륨 0 kg</span>
+              <div class="card-header" style="margin-bottom:8px;">
+                <span class="section-label">무게 (kg)</span>
+                <span id="volumePreview" style="font-size:12px; font-weight:800; color:var(--lime);" class="tabular">총 볼륨 0 kg</span>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="adjustNumber('weightKg', -2.5, 0)"
-                  class="w-14 h-12 rounded-xl bg-gymBg border border-gymBorder hover:border-limeAccent/50 text-sm font-bold text-gray-200 active:scale-95 transition tabular-nums">-2.5</button>
-                <input type="number" id="weightKg" step="0.5" min="0" value="40" oninput="updateWeightVolume()"
-                  class="flex-1 h-12 bg-gymBg border border-gymBorder focus:border-limeAccent rounded-xl text-center text-xl font-extrabold text-white outline-none tabular-nums" />
-                <button type="button" onclick="adjustNumber('weightKg', 2.5, 0)"
-                  class="w-14 h-12 rounded-xl bg-gymBg border border-gymBorder hover:border-limeAccent/50 text-sm font-bold text-limeAccent active:scale-95 transition tabular-nums">+2.5</button>
+              <div class="stepper-row">
+                <button type="button" class="step-btn wide tabular" onclick="adjustNumber('weightKg', -2.5, 0)">-2.5</button>
+                <input type="number" id="weightKg" class="num-input tabular" step="0.5" min="0" value="20" oninput="updateWeightVolume()" />
+                <button type="button" class="step-btn wide plus tabular" onclick="adjustNumber('weightKg', 2.5, 0)">+2.5</button>
               </div>
             </div>
 
-            <!-- Sets & Reps -->
-            <div class="grid grid-cols-2 gap-3">
+            <!-- Target Sets & Reps -->
+            <div class="grid-2">
               <div>
-                <label class="block text-xs font-semibold text-gray-400 mb-2">세트 (Sets)</label>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="adjustNumber('weightSets', -1, 1)"
-                    class="w-11 h-11 rounded-xl bg-gymBg border border-gymBorder text-lg font-bold text-gray-200 active:scale-95 transition">−</button>
-                  <input type="number" id="weightSets" min="1" value="4" oninput="updateWeightVolume()"
-                    class="w-full h-11 bg-gymBg border border-gymBorder focus:border-limeAccent rounded-xl text-center text-lg font-extrabold text-white outline-none tabular-nums" />
-                  <button type="button" onclick="adjustNumber('weightSets', 1, 1)"
-                    class="w-11 h-11 rounded-xl bg-gymBg border border-gymBorder text-lg font-bold text-limeAccent active:scale-95 transition">+</button>
+                <div class="section-label" style="margin-bottom:7px;">목표 세트 (Sets)</div>
+                <div class="stepper-row">
+                  <button type="button" class="step-btn" onclick="adjustTargetSets(-1)">−</button>
+                  <input type="number" id="weightSets" class="num-input tabular" min="1" max="20" value="4" oninput="onTargetSetsInput()" />
+                  <button type="button" class="step-btn plus" onclick="adjustTargetSets(1)">+</button>
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-400 mb-2">횟수 (Reps)</label>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="adjustNumber('weightReps', -1, 1)"
-                    class="w-11 h-11 rounded-xl bg-gymBg border border-gymBorder text-lg font-bold text-gray-200 active:scale-95 transition">−</button>
-                  <input type="number" id="weightReps" min="1" value="10" oninput="updateWeightVolume()"
-                    class="w-full h-11 bg-gymBg border border-gymBorder focus:border-limeAccent rounded-xl text-center text-lg font-extrabold text-white outline-none tabular-nums" />
-                  <button type="button" onclick="adjustNumber('weightReps', 1, 1)"
-                    class="w-11 h-11 rounded-xl bg-gymBg border border-gymBorder text-lg font-bold text-limeAccent active:scale-95 transition">+</button>
+                <div class="section-label" style="margin-bottom:7px;">횟수 (Reps)</div>
+                <div class="stepper-row">
+                  <button type="button" class="step-btn" onclick="adjustNumber('weightReps', -1, 1)">−</button>
+                  <input type="number" id="weightReps" class="num-input tabular" min="1" value="12" oninput="updateWeightVolume()" />
+                  <button type="button" class="step-btn plus" onclick="adjustNumber('weightReps', 1, 1)">+</button>
                 </div>
               </div>
             </div>
-
-            <!-- Memo -->
-            <input type="text" id="weightMemo" placeholder="간단한 메모 (선택 · 예: 마지막 세트 자극 좋음)"
-              class="w-full bg-gymBg border border-gymBorder focus:border-limeAccent rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 outline-none transition" />
           </div>
 
-          <!-- Save Weight Button -->
-          <button type="button" id="saveWeightBtn" onclick="saveWeightRecord()"
-            class="w-full py-4 rounded-2xl bg-limeAccent text-black font-extrabold text-base shadow-lg shadow-limeAccent/20 hover:brightness-105 active:scale-[0.98] transition">
-            웨이트 기록 저장
-          </button>
+          <!-- LIVE SET PROGRESS & 1-MINUTE REST TIMER PANEL -->
+          <div class="set-timer-panel">
+            <div class="set-progress-header">
+              <div class="set-count-text tabular">진행 현황: <span id="completedSetsText">0</span> / <span id="targetSetsText">4</span> 세트</div>
+              <button type="button" class="btn-mini" onclick="resetSetProgress()">↺ 세트 초기화</button>
+            </div>
+
+            <!-- Progress Dots -->
+            <div id="setProgressDots" class="set-dots"></div>
+
+            <!-- Prominent "세트 종료" Button -->
+            <button type="button" id="btnFinishSet" class="btn-set-done" onclick="handleFinishSet()">
+              <span>⏱️</span> <span id="btnFinishSetLabel">세트 종료 (1분 휴식)</span>
+            </button>
+
+            <!-- Active 1-Minute Rest Timer Display -->
+            <div id="restTimerBox" class="timer-box hidden">
+              <div class="timer-top">
+                <span style="font-size:12px; font-weight:800; color:var(--lime);">🔥 휴식 타이머 진행 중</span>
+                <button type="button" id="btnMuteToggle" class="btn-mini" onclick="toggleTimerMute()">🔊 소리 ON</button>
+              </div>
+              <div id="timerDigits" class="timer-digits tabular">01:00</div>
+              <div class="timer-bar-bg">
+                <div id="timerBarFill" class="timer-bar-fill" style="width:100%;"></div>
+              </div>
+              <div class="timer-controls">
+                <button type="button" class="timer-ctrl-btn tabular" onclick="adjustRestTimer(-15)">-15초</button>
+                <button type="button" class="timer-ctrl-btn tabular" onclick="adjustRestTimer(15)">+15초</button>
+                <button type="button" id="btnPauseResume" class="timer-ctrl-btn" onclick="togglePauseRestTimer()">일시정지</button>
+                <button type="button" class="timer-ctrl-btn skip" onclick="skipRestTimer()">건너뛰기</button>
+              </div>
+            </div>
+
+            <!-- Direct Save Button -->
+            <button type="button" class="btn-primary-lime" onclick="saveWeightRecord()">
+              운동 기록 바로 저장
+            </button>
+          </div>
+
         </div>
 
-        <!-- ── CARDIO FORM ── -->
-        <div id="cardioFormArea" class="hidden space-y-4">
-          <!-- Cardio Exercise Input & Quick Chips -->
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-3">
-            <label for="cardioExerciseInput" class="block text-xs font-semibold text-gray-400">유산소 종목</label>
-            <input type="text" id="cardioExerciseInput" list="cardioExerciseList" placeholder="종목명을 입력하거나 아래에서 선택"
-              oninput="onCardioExerciseChange()"
-              class="w-full bg-gymBg border border-gymBorder focus:border-cyanAccent rounded-xl px-4 py-3 text-sm font-semibold text-white placeholder-gray-500 outline-none transition" />
-            <datalist id="cardioExerciseList"></datalist>
-            <div id="cardioQuickChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+        <!-- ── CARDIO MODE AREA ── -->
+        <div id="cardioFormArea" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+
+          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+            <span class="section-label">유산소 종목 선택</span>
+            <div id="cardioQuickChips" class="pills-wrap"></div>
+            <input type="text" id="cardioExerciseInput" class="input-box cardio-focus" placeholder="유산소 종목명 직접 입력" oninput="onCardioExerciseChange()" />
           </div>
 
-          <!-- Previous Record Banner (Cardio) -->
-          <div id="cardioPrevCard" class="hidden bg-[#0e1b22] border border-cyanAccent/35 rounded-2xl p-4 space-y-2.5 animate-fade-up">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyanAccent/20 text-cyanAccent">직전 유산소</span>
-                <span id="cardioPrevDate" class="text-xs text-gray-400 tabular-nums"></span>
+          <!-- Previous Cardio Banner -->
+          <div id="cardioPrevCard" class="prev-banner cardio hidden">
+            <div class="prev-top">
+              <div style="display:flex; align-items:center; gap:7px;">
+                <span class="tag-cyan">직전 유산소</span>
+                <span id="cardioPrevDate" style="font-size:11px; color:var(--text-sub);" class="tabular"></span>
               </div>
-              <span id="cardioPrevPaceBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyanAccent/15 text-cyanAccent tabular-nums"></span>
+              <span id="cardioPrevPaceBadge" class="tag-cyan tabular"></span>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="tabular-nums">
-                <span id="cardioPrevDist" class="text-xl font-extrabold text-white">0 km</span>
-                <span id="cardioPrevTime" class="text-sm font-semibold text-gray-300 ml-2">0분</span>
+            <div class="prev-bottom">
+              <div class="tabular">
+                <span id="cardioPrevDist" style="font-size:20px; font-weight:900;">0.00 km</span>
+                <span id="cardioPrevTime" style="font-size:13px; font-weight:700; color:var(--text-sub); margin-left:6px;">0분</span>
               </div>
-              <button type="button" onclick="applyPrevCardio()"
-                class="shrink-0 px-3 py-2 rounded-xl bg-cyanAccent/15 hover:bg-cyanAccent/25 text-cyanAccent border border-cyanAccent/40 text-xs font-bold active:scale-95 transition">
-                직전 값 불러오기
-              </button>
+              <button type="button" class="btn-apply-prev cardio" onclick="applyPrevCardio()">직전 값 불러오기</button>
             </div>
           </div>
 
-          <!-- Duration & Distance Inputs -->
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-4">
-            <div class="grid grid-cols-2 gap-3">
+          <!-- Time & Distance Inputs -->
+          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="grid-2">
               <div>
-                <label class="block text-xs font-semibold text-gray-400 mb-2">운동 시간 (분)</label>
-                <div class="relative">
-                  <input type="number" id="cardioMin" min="0" step="1" value="30" oninput="updateCardioMetrics()"
-                    class="w-full h-12 bg-gymBg border border-gymBorder focus:border-cyanAccent rounded-xl text-center text-lg font-extrabold text-white outline-none tabular-nums pr-8" />
-                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500">분</span>
-                </div>
+                <div class="section-label" style="margin-bottom:7px;">시간 (분)</div>
+                <input type="number" id="cardioMin" class="num-input tabular cardio-focus" min="0" step="1" value="30" oninput="updateCardioMetrics()" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-400 mb-2">거리 (km)</label>
-                <div class="relative">
-                  <input type="number" id="cardioDist" step="0.01" min="0" value="5.00" oninput="updateCardioMetrics()"
-                    class="w-full h-12 bg-gymBg border border-gymBorder focus:border-cyanAccent rounded-xl text-center text-lg font-extrabold text-white outline-none tabular-nums pr-9" />
-                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500">km</span>
-                </div>
+                <div class="section-label" style="margin-bottom:7px;">거리 (km)</div>
+                <input type="number" id="cardioDist" class="num-input tabular cardio-focus" min="0" step="0.01" value="5.00" oninput="updateCardioMetrics()" />
               </div>
             </div>
 
             <!-- Live Pace & Speed -->
-            <div class="flex items-center justify-between bg-gymBg rounded-xl px-4 py-3 border border-gymBorder/80">
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-gray-400">평균 페이스</span>
-                <span id="livePaceBadge" class="text-sm font-extrabold text-cyanAccent tabular-nums">6'00"/km</span>
+            <div style="display:flex; align-items:center; justify-content:space-around; background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:12px;">
+              <div style="text-align:center;">
+                <div style="font-size:10px; color:var(--text-muted); font-weight:700;">평균 페이스</div>
+                <div id="livePaceBadge" style="font-size:15px; font-weight:900; color:var(--cyan); margin-top:2px;" class="tabular">6'00"/km</div>
               </div>
-              <div class="h-4 w-px bg-gymBorder"></div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-gray-400">평균 속도</span>
-                <span id="liveSpeedBadge" class="text-sm font-extrabold text-white tabular-nums">10.0 km/h</span>
+              <div style="width:1px; height:28px; background:var(--border);"></div>
+              <div style="text-align:center;">
+                <div style="font-size:10px; color:var(--text-muted); font-weight:700;">평균 속도</div>
+                <div id="liveSpeedBadge" style="font-size:15px; font-weight:900; color:var(--text-main); margin-top:2px;" class="tabular">10.0 km/h</div>
               </div>
             </div>
-
-            <!-- Memo -->
-            <input type="text" id="cardioMemo" placeholder="간단한 메모 (선택 · 예: 경사도 3%, 호흡 안정)"
-              class="w-full bg-gymBg border border-gymBorder focus:border-cyanAccent rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 outline-none transition" />
           </div>
 
-          <!-- Save Cardio Button -->
-          <button type="button" id="saveCardioBtn" onclick="saveCardioRecord()"
-            class="w-full py-4 rounded-2xl bg-cyanAccent text-black font-extrabold text-base shadow-lg shadow-cyanAccent/20 hover:brightness-105 active:scale-[0.98] transition">
+          <button type="button" class="btn-primary-cyan" onclick="saveCardioRecord()">
             유산소 기록 저장
           </button>
         </div>
 
-        <!-- Selected Date's Logged Exercises -->
-        <div class="pt-3 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <span id="todayListTitle">오늘의 운동 기록</span>
-              <span id="todayCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-gymCard border border-gymBorder text-gray-300 tabular-nums">0</span>
-            </h2>
+        <!-- Selected Date's Logged Workouts -->
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:0 2px;">
+            <span id="todayListTitle" style="font-size:14px; font-weight:800;">오늘의 운동 기록</span>
+            <span id="todayCountBadge" class="date-pill tabular" style="padding:3px 10px;">0</span>
           </div>
-          <div id="todayRecordList" class="space-y-2.5"></div>
+          <div id="todayRecordList" style="display:flex; flex-direction:column; gap:9px;"></div>
         </div>
 
       </section>
@@ -340,235 +1203,312 @@
       <!-- =========================================================
            TAB 2: 기록조회 (HISTORY & CHARTS)
       ========================================================= -->
-      <section id="tab-history" class="hidden space-y-4 animate-fade-up">
+      <section id="tab-history" class="tab-section hidden">
 
-        <!-- Filter Tabs -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 bg-gymCard rounded-2xl border border-gymBorder">
-          <button type="button" id="filterAll" onclick="setHistoryFilter('all')"
-            class="py-2.5 rounded-xl text-xs font-bold transition bg-white text-black">전체</button>
-          <button type="button" id="filterWeight" onclick="setHistoryFilter('weight')"
-            class="py-2.5 rounded-xl text-xs font-bold transition text-gray-400 hover:text-white">🏋️ 웨이트</button>
-          <button type="button" id="filterCardio" onclick="setHistoryFilter('cardio')"
-            class="py-2.5 rounded-xl text-xs font-bold transition text-gray-400 hover:text-white">🏃 유산소</button>
+        <!-- Filter Pills -->
+        <div class="filter-bar">
+          <button type="button" id="filterAll" class="filter-pill active-all" onclick="setHistoryFilter('all')">전체</button>
+          <button type="button" id="filterWeight" class="filter-pill" onclick="setHistoryFilter('weight')">🏋️ 웨이트</button>
+          <button type="button" id="filterCardio" class="filter-pill" onclick="setHistoryFilter('cardio')">🏃 유산소</button>
         </div>
 
-        <!-- Exercise Dropdown & Search -->
-        <div class="grid grid-cols-2 gap-2">
-          <select id="historyExerciseSelect" onchange="renderHistory()"
-            class="bg-gymCard border border-gymBorder rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-limeAccent">
-            <option value="">모든 종목</option>
-          </select>
-          <input type="text" id="historySearchInput" placeholder="종목·메모 검색..." oninput="renderHistory()"
-            class="bg-gymCard border border-gymBorder rounded-xl px-3 py-2.5 text-xs text-white placeholder-gray-500 outline-none focus:border-limeAccent" />
-        </div>
+        <!-- Exercise Selector Dropdown -->
+        <select id="historyExerciseSelect" class="input-box" onchange="renderHistory()">
+          <option value="">모든 종목</option>
+        </select>
 
-        <!-- Chart Container -->
-        <div id="historyChartContainer" class="hidden bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-3"></div>
+        <!-- Dynamic Inline SVG Chart Container -->
+        <div id="historyChartContainer" class="card hidden" style="display:flex; flex-direction:column; gap:12px;"></div>
 
-        <!-- Timeline List -->
-        <div id="historyTimeline" class="space-y-5"></div>
+        <!-- Chronological Timeline -->
+        <div id="historyTimeline" style="display:flex; flex-direction:column; gap:14px;"></div>
 
       </section>
 
       <!-- =========================================================
-           TAB 3: 통계 · 백업 (STATS, PWA PACK & BACKUP)
+           TAB 3: 통계·백업 (STATS, PWA & BACKUP)
       ========================================================= -->
-      <section id="tab-stats" class="hidden space-y-4 animate-fade-up">
+      <section id="tab-stats" class="tab-section hidden">
 
-        <!-- Summary Metrics 2x2 Grid -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4">
-            <span class="text-[11px] font-semibold text-gray-400">총 운동 일수</span>
-            <div class="mt-1.5 tabular-nums">
-              <span id="statTotalDays" class="text-2xl font-extrabold text-white">0</span>
-              <span class="text-xs text-gray-400 ml-0.5">일</span>
-            </div>
+        <!-- KPI Summary Grid -->
+        <div class="grid-2">
+          <div class="kpi-card">
+            <div class="kpi-label">총 운동 일수</div>
+            <div class="kpi-value tabular"><span id="statTotalDays">0</span><span class="kpi-unit">일</span></div>
           </div>
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4">
-            <span class="text-[11px] font-semibold text-gray-400">이번 달 운동</span>
-            <div class="mt-1.5 tabular-nums">
-              <span id="statMonthSessions" class="text-2xl font-extrabold text-white">0</span>
-              <span class="text-xs text-gray-400 ml-0.5">회</span>
-            </div>
+          <div class="kpi-card">
+            <div class="kpi-label">이번 달 운동</div>
+            <div class="kpi-value tabular"><span id="statMonthSessions">0</span><span class="kpi-unit">일</span></div>
           </div>
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4">
-            <span class="text-[11px] font-semibold text-gray-400">총 웨이트 기록</span>
-            <div class="mt-1.5 tabular-nums">
-              <span id="statTotalWeight" class="text-2xl font-extrabold text-limeAccent">0</span>
-              <span class="text-xs text-gray-400 ml-0.5">건</span>
-            </div>
+          <div class="kpi-card">
+            <div class="kpi-label">이번 달 유산소</div>
+            <div class="kpi-value tabular" style="color:var(--cyan);"><span id="statMonthCardioKm">0.0</span><span class="kpi-unit">km</span></div>
           </div>
-          <div class="bg-gymCard rounded-2xl border border-gymBorder p-4">
-            <span class="text-[11px] font-semibold text-gray-400">총 유산소 거리</span>
-            <div class="mt-1.5 tabular-nums">
-              <span id="statTotalCardioKm" class="text-2xl font-extrabold text-cyanAccent">0.0</span>
-              <span class="text-xs text-gray-400 ml-0.5">km</span>
-            </div>
+          <div class="kpi-card">
+            <div class="kpi-label">누적 웨이트 볼륨</div>
+            <div class="kpi-value tabular" style="color:var(--lime);"><span id="statTotalVolume">0</span><span class="kpi-unit">kg</span></div>
           </div>
         </div>
 
-        <!-- PR Leaderboard -->
-        <div class="bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">🏆 웨이트 최고 중량 (PR)</h3>
-            <span class="text-[11px] text-gray-400">상위 5종목</span>
+        <!-- PR Ranking -->
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-header" style="margin-bottom:2px;">
+            <span style="font-size:14px; font-weight:800;">🏆 종목별 최고 중량 (PR)</span>
+            <span style="font-size:11px; color:var(--text-muted);">상위 8종목</span>
           </div>
-          <div id="statPrList" class="space-y-2"></div>
+          <div id="statPrList" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
-        <!-- PWA Icon & Fullscreen Pack Section -->
-        <div class="bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">📱 앱 아이콘 & 전체화면 설정 (PWA)</h3>
-          </div>
-
-          <!-- Icon Preview & Display Mode Status -->
-          <div class="flex items-center gap-3.5 bg-gymBg rounded-xl p-3 border border-gymBorder/80">
-            <img id="pwaIconPreview" alt="IRON & PACE App Icon" class="w-14 h-14 rounded-2xl shadow-lg border border-gymBorder shrink-0" />
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span id="pwaStatusDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
-                <span id="pwaStatusBadge" class="text-xs font-extrabold text-gray-200">브라우저 모드 실행 중</span>
+        <!-- PWA Status & Download Pack -->
+        <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <span style="font-size:14px; font-weight:800;">📱 PWA 앱 상태 & 아이콘 패키지</span>
+          <div style="display:flex; align-items:center; gap:12px; background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:11px;">
+            <img id="pwaIconPreview" alt="App Icon" style="width:52px; height:52px; border-radius:14px; border:1px solid var(--border); flex-shrink:0;" />
+            <div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="pwaStatusDot" style="width:8px; height:8px; border-radius:50%; background:var(--cyan);"></span>
+                <span id="pwaStatusBadge" style="font-size:12px; font-weight:800;">브라우저 모드</span>
               </div>
-              <p class="text-[11px] text-gray-400 leading-snug">
+              <p style="font-size:11px; color:var(--text-sub); margin-top:3px; line-height:1.4;">
                 홈 화면에 추가하면 주소창 없이 전체화면 앱으로 실행됩니다.
               </p>
             </div>
           </div>
-
-          <!-- Netlify / GitHub Pages Strict WebAPK Pack Download -->
-          <div class="space-y-2">
-            <p class="text-[11px] text-gray-400 leading-relaxed">
-              💡 안드로이드 크롬에서 100% 완벽한 전체화면(WebAPK)으로 설치하려면, 아래 2개 파일을 다운로드해 <code class="text-limeAccent font-semibold">index.html</code>과 같은 폴더에 넣고 Netlify 등에 올려주세요.
-            </p>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="downloadManifestFile()"
-                class="py-2.5 px-3 rounded-xl bg-gymBg border border-gymBorder hover:border-limeAccent/60 text-xs font-bold text-limeAccent flex items-center justify-center gap-1.5 active:scale-95 transition">
-                <span>📄</span> manifest.json
-              </button>
-              <button type="button" onclick="downloadIconPng()"
-                class="py-2.5 px-3 rounded-xl bg-gymBg border border-gymBorder hover:border-cyanAccent/60 text-xs font-bold text-cyanAccent flex items-center justify-center gap-1.5 active:scale-95 transition">
-                <span>🖼️</span> icon-512.png
-              </button>
-            </div>
+          <div class="grid-2">
+            <button type="button" class="btn-mini" style="justify-content:center; padding:10px; color:var(--lime);" onclick="downloadManifestFile()">📄 manifest.json</button>
+            <button type="button" class="btn-mini" style="justify-content:center; padding:10px; color:var(--cyan);" onclick="downloadIconPng()">🖼️ icon-512.png</button>
           </div>
         </div>
 
-        <!-- Data Backup & Management -->
-        <div class="bg-gymCard rounded-2xl border border-gymBorder p-4 space-y-3">
-          <div>
-            <h3 class="text-sm font-bold text-white">💾 데이터 백업 및 관리</h3>
-            <p class="text-xs text-gray-400 mt-1">기록은 현재 브라우저에 자동 저장됩니다. 정기적으로 JSON 파일로 백업해 두세요.</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="exportJson()"
-              class="py-3 px-3 rounded-xl bg-gymBg border border-gymBorder hover:border-limeAccent/60 text-xs font-bold text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
-              <span>📤</span> JSON 내보내기
-            </button>
-            <label class="py-3 px-3 rounded-xl bg-gymBg border border-gymBorder hover:border-cyanAccent/60 text-xs font-bold text-white flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
-              <span>📥</span> JSON 불러오기
+        <!-- Data Backup & Restore -->
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <span style="font-size:14px; font-weight:800;">💾 데이터 백업 및 관리</span>
+          <p style="font-size:11px; color:var(--text-sub); line-height:1.45;">
+            모든 기록은 현재 기기 브라우저에 저장됩니다. 기기 변경이나 브라우저 초기화에 대비해 JSON 파일로 백업해 두세요.
+          </p>
+          <div class="grid-2">
+            <button type="button" class="btn-mini" style="justify-content:center; padding:11px; color:var(--text-main);" onclick="exportJson()">📤 JSON 내보내기</button>
+            <label class="btn-mini" style="justify-content:center; padding:11px; color:var(--text-main); cursor:pointer;">
+              📥 JSON 불러오기
               <input type="file" id="importFileInput" accept=".json,application/json" onchange="handleImportFile(event)" class="hidden" />
             </label>
           </div>
-          <div class="pt-1 space-y-2">
-            <button type="button" onclick="loadSampleData()"
-              class="w-full py-3 rounded-xl bg-limeAccent/10 hover:bg-limeAccent/20 border border-limeAccent/30 text-xs font-bold text-limeAccent active:scale-98 transition">
-              ✨ 예시 데이터 채우기
-            </button>
-            <button type="button" onclick="openResetModalStep1()"
-              class="w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-bold text-red-400 active:scale-98 transition">
-              🗑️ 전체 데이터 초기화
-            </button>
-          </div>
+          <button type="button" class="btn-primary-lime" style="padding:11px; font-size:12px;" onclick="loadSampleData()">
+            ✨ 예시 채우기 (내 루틴 종목)
+          </button>
+          <button type="button" style="width:100%; padding:11px; border-radius:12px; background:var(--red-dim); border:1px solid rgba(244,63,94,0.35); color:var(--red); font-size:12px; font-weight:800;" onclick="openClearAllModal()">
+            🗑️ 전체 데이터 초기화
+          </button>
         </div>
 
       </section>
 
     </main>
 
-    <!-- Fixed Bottom Navigation Bar with Safe Area -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-gymCard/95 backdrop-blur-xl border-t border-gymBorder px-3 pt-2 safe-nav">
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" id="nav-log" onclick="switchTab('log')"
-          class="flex flex-col items-center justify-center py-2 rounded-xl text-limeAccent transition">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span class="text-[11px] font-bold">기록하기</span>
-        </button>
-        <button type="button" id="nav-history" onclick="switchTab('history')"
-          class="flex flex-col items-center justify-center py-2 rounded-xl text-gray-400 hover:text-white transition">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-          <span class="text-[11px] font-bold">기록조회</span>
-        </button>
-        <button type="button" id="nav-stats" onclick="switchTab('stats')"
-          class="flex flex-col items-center justify-center py-2 rounded-xl text-gray-400 hover:text-white transition">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-          </svg>
-          <span class="text-[11px] font-bold">통계·백업</span>
-        </button>
-      </div>
+    <!-- Fixed Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" id="nav-log" class="nav-btn active" onclick="switchTab('log')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>기록하기</span>
+      </button>
+      <button type="button" id="nav-history" class="nav-btn" onclick="switchTab('history')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span>기록조회</span>
+      </button>
+      <button type="button" id="nav-stats" class="nav-btn" onclick="switchTab('stats')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+        </svg>
+        <span>통계·백업</span>
+      </button>
     </nav>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
-      <div id="toastInner" class="px-4 py-2.5 rounded-full bg-limeAccent text-black text-xs font-extrabold shadow-xl flex items-center gap-2 whitespace-nowrap">
-        <span id="toastText">저장되었습니다</span>
+    <!-- =========================================================
+         MODAL 1: 운동 종료 안내 (EXERCISE COMPLETE MODAL)
+    ========================================================= -->
+    <div id="completeModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="text-align:center;">
+        <div style="font-size:40px; line-height:1;">🏆</div>
+        <div>
+          <h3 style="font-size:20px; font-weight:900; color:var(--lime);">해당 운동 종료!</h3>
+          <p id="completeModalSub" style="font-size:14px; font-weight:800; color:var(--text-main); margin-top:6px;"></p>
+          <p id="completeModalDetail" style="font-size:12px; color:var(--text-sub); margin-top:4px;" class="tabular"></p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+          <button type="button" style="width:100%; padding:14px; border-radius:14px; background:var(--lime); color:#090C10; font-size:14px; font-weight:900;" onclick="completeAndNextExercise()">
+            기록 저장 & 다음 운동으로 ▶
+          </button>
+          <button type="button" class="btn-primary-lime" onclick="completeAndSaveOnly()">
+            기록만 저장하기
+          </button>
+          <button type="button" class="btn-mini" style="justify-content:center; padding:12px; font-size:13px; color:var(--text-main);" onclick="completeAddOneMoreSet()">
+            + 1세트 더 하기 (1분 휴식)
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Custom Confirm Modal (No native alert/confirm) -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
-      <div class="w-full max-w-xs bg-gymCard border border-gymBorder rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-up">
-        <div class="space-y-1.5 text-center">
-          <h4 id="modalTitle" class="text-base font-extrabold text-white">확인</h4>
-          <p id="modalDesc" class="text-xs text-gray-400 leading-relaxed"></p>
+    <!-- =========================================================
+         MODAL 2: 루틴 편집 (EDIT 3-DAY ROUTINE MODAL)
+    ========================================================= -->
+    <div id="routineModal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <h3 style="font-size:16px; font-weight:900;">⚙️ 3분할 루틴 편집</h3>
+          <button type="button" class="btn-mini" onclick="closeRoutineModal()">닫기</button>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="closeModal()"
-            class="py-3 rounded-xl bg-gymBg border border-gymBorder text-xs font-bold text-gray-300 hover:text-white">취소</button>
-          <button type="button" id="modalConfirmBtn"
-            class="py-3 rounded-xl bg-red-500 text-white text-xs font-extrabold hover:bg-red-600">확인</button>
+
+        <!-- Day Selector inside Modal -->
+        <div class="filter-bar" id="editRoutineDayTabs">
+          <button type="button" class="filter-pill active-weight" onclick="selectEditRoutineDay('day1')">DAY 1</button>
+          <button type="button" class="filter-pill" onclick="selectEditRoutineDay('day2')">DAY 2</button>
+          <button type="button" class="filter-pill" onclick="selectEditRoutineDay('day3')">DAY 3</button>
+        </div>
+
+        <!-- Day Label -->
+        <div>
+          <div class="section-label" style="margin-bottom:6px;">루틴 이름</div>
+          <input type="text" id="editRoutineLabel" class="input-box" style="padding:10px 12px; font-size:13px;" oninput="updateEditRoutineLabel()" />
+        </div>
+
+        <!-- Weekday Toggles -->
+        <div>
+          <div class="section-label" style="margin-bottom:6px;">배정 요일 (터치하여 선택)</div>
+          <div id="editWeekdayChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+
+        <!-- Exercises in Day -->
+        <div>
+          <div class="section-label" style="margin-bottom:6px;">포함된 운동 종목</div>
+          <div id="editRoutineExList" style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- Add Exercise to Day -->
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="editAddExInput" class="input-box" style="padding:10px 12px; font-size:13px;" placeholder="추가할 운동명 입력" />
+          <button type="button" style="padding:0 14px; border-radius:12px; background:var(--lime); color:#090C10; font-size:12px; font-weight:900; white-space:nowrap;" onclick="addExerciseToEditDay()">추가</button>
+        </div>
+
+        <button type="button" style="width:100%; padding:13px; border-radius:13px; background:var(--lime); color:#090C10; font-size:14px; font-weight:900;" onclick="saveRoutineChanges()">
+          루틴 저장 완료
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: 범용 확인 모달 (CUSTOM CONFIRM MODAL)
+    ========================================================= -->
+    <div id="confirmModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width:330px; text-align:center;">
+        <h3 id="confirmTitle" style="font-size:16px; font-weight:900;">확인</h3>
+        <p id="confirmDesc" style="font-size:12px; color:var(--text-sub); line-height:1.5;"></p>
+        <div class="grid-2" style="margin-top:4px;">
+          <button type="button" class="btn-mini" style="justify-content:center; padding:12px; font-size:13px;" onclick="closeConfirmModal()">취소</button>
+          <button type="button" id="confirmOkBtn" style="padding:12px; border-radius:11px; background:var(--red); color:#FFF; font-size:13px; font-weight:800;">확인</button>
         </div>
       </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+      <div id="toastInner" class="toast-inner">알림</div>
     </div>
 
   </div>
 
   <!-- =========================================================
-       JAVASCRIPT LOGIC (PWA ICON ENGINE + WORKOUT TRACKER)
+       JAVASCRIPT ENGINE
   ========================================================= -->
   <script>
-    // ── Storage Keys & Default Exercises ──
+    // ── Storage Keys (Backward Compatible) ──
     const STORAGE_KEY = 'iron_pace_workouts_v1';
-    const LEGACY_STORAGE_KEY = 'iron_pace_records_v1';
+    const LEGACY_KEYS = ['iron_pace_records_v1', 'ironPaceWorkouts'];
+    const ROUTINE_STORAGE_KEY = 'iron_pace_routines_v1';
 
-    const DEFAULT_WEIGHT_EXERCISES = [
-      '인클라인 덤벨 프레스', '벤치프레스', '스쿼트', '데드리프트', '랫풀다운',
-      '덤벨 로우', '사이드 레터럴 레이즈', '해머 컬', '이지바 컬', '스컬 크러셔'
+    // ── Default 3-Day Split Routine & Classic Exercises ──
+    const DEFAULT_ROUTINES = {
+      day1: {
+        name: 'DAY 1',
+        label: '밀기·복근',
+        weekdays: [1, 4], // 월(1), 목(4)
+        exercises: [
+          '인클라인 덤벨 프레스',
+          '평벤치 덤벨 프레스',
+          '이지바 스컬 크러셔',
+          '덤벨 사이드 레터럴 레이즈',
+          '벤치 크런치'
+        ]
+      },
+      day2: {
+        name: 'DAY 2',
+        label: '당기기·복근',
+        weekdays: [2, 5], // 화(2), 금(5)
+        exercises: [
+          '렛풀다운',
+          '이지바 바이셉스컬',
+          '뉴트럴 덤벨 해머컬',
+          '벤트오버 덤벨 리버스 플라이',
+          '레그레이즈'
+        ]
+      },
+      day3: {
+        name: 'DAY 3',
+        label: '하체·어깨',
+        weekdays: [3, 6], // 수(3), 토(6)
+        exercises: [
+          '스미스 스쿼트',
+          '덤벨 숄더 프레스'
+        ]
+      }
+    };
+
+    const CLASSIC_WEIGHT_EXERCISES = [
+      '벤치프레스', '스쿼트', '데드리프트', '풀업',
+      '바벨 로우', '오버헤드 프레스', '딥스', '레그 프레스'
     ];
+
     const DEFAULT_CARDIO_EXERCISES = [
-      '트레드밀 러닝', '야외 러닝', '사이클', '천국의 계단', '걷기'
+      '런닝머신', '야외 러닝', '사이클', '천국의 계단', '걷기', '로잉머신'
     ];
+
+    const WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
     // ── App State ──
     let records = [];
+    let routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
     let currentTab = 'log';
     let currentLogMode = 'weight';
+    let selectedRoutineKey = 'day1'; // 'day1' | 'day2' | 'day3' | 'all'
+    let todayRecommendedKey = null;
     let historyFilter = 'all';
-    let editingRecordId = null;
+
+    // Set Progress & Rest Timer State (Timestamp Delta Based)
+    let completedSets = 0;
+    let timerInterval = null;
+    let timerEndTime = 0;
+    let timerRemainingSec = 60;
+    let timerTotalSec = 60;
+    let timerPaused = false;
+    let timerMuted = false;
+
+    // Previous Record Cache & UI State
     let lastWeightPrev = null;
     let lastCardioPrev = null;
     let toastTimer = null;
-    let modalCallback = null;
+    let confirmCallback = null;
+    let editRoutineDraft = null;
+    let editRoutineDayKey = 'day1';
     let generatedIcons = { 180: '', 192: '', 512: '' };
+    let audioCtx = null;
 
     // =========================================================
-    // 1. PWA ICON CANVAS GENERATOR & DYNAMIC MANIFEST INJECTION
+    // 1. PWA ICON GENERATOR & STANDALONE MANIFEST
     // =========================================================
     function drawAppIconToCanvas(size) {
       const canvas = document.createElement('canvas');
@@ -577,7 +1517,6 @@
       const ctx = canvas.getContext('2d');
       const s = size / 512;
 
-      // Helper for rounded rectangle
       function roundRect(x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -588,41 +1527,29 @@
         ctx.closePath();
       }
 
-      // 1. Dark Obsidian Gradient Background
+      // Obsidian Gradient Background
       const bgGrad = ctx.createLinearGradient(0, 0, size, size);
-      bgGrad.addColorStop(0, '#0b0e14');
-      bgGrad.addColorStop(1, '#151b28');
+      bgGrad.addColorStop(0, '#0B0E14');
+      bgGrad.addColorStop(1, '#161D2B');
       roundRect(0, 0, size, size, 112 * s);
       ctx.fillStyle = bgGrad;
       ctx.fill();
 
-      // 2. Subtle Metallic Rim
-      const rimGrad = ctx.createLinearGradient(0, 0, size, size);
-      rimGrad.addColorStop(0, '#3b4a62');
-      rimGrad.addColorStop(0.5, '#1e293b');
-      rimGrad.addColorStop(1, '#334155');
+      // Subtle Rim
       roundRect(14 * s, 14 * s, 484 * s, 484 * s, 100 * s);
-      ctx.strokeStyle = rimGrad;
+      ctx.strokeStyle = '#2A3548';
       ctx.lineWidth = 8 * s;
       ctx.stroke();
 
-      // 3. Electric Lime Barbell Emblem (#a3e635)
-      ctx.fillStyle = '#a3e635';
-      // Bar
-      roundRect(114 * s, 242 * s, 284 * s, 28 * s, 14 * s);
-      ctx.fill();
-      // Left Plates
-      roundRect(82 * s, 168 * s, 40 * s, 176 * s, 14 * s);
-      ctx.fill();
-      roundRect(132 * s, 194 * s, 30 * s, 124 * s, 12 * s);
-      ctx.fill();
-      // Right Plates
-      roundRect(390 * s, 168 * s, 40 * s, 176 * s, 14 * s);
-      ctx.fill();
-      roundRect(350 * s, 194 * s, 30 * s, 124 * s, 12 * s);
-      ctx.fill();
+      // Electric Lime Barbell (#C6FF00)
+      ctx.fillStyle = '#C6FF00';
+      roundRect(114 * s, 242 * s, 284 * s, 28 * s, 14 * s); ctx.fill();
+      roundRect(82 * s, 168 * s, 40 * s, 176 * s, 14 * s); ctx.fill();
+      roundRect(132 * s, 194 * s, 30 * s, 124 * s, 12 * s); ctx.fill();
+      roundRect(390 * s, 168 * s, 40 * s, 176 * s, 14 * s); ctx.fill();
+      roundRect(350 * s, 194 * s, 30 * s, 124 * s, 12 * s); ctx.fill();
 
-      // 4. Cyber Cyan Pace Lightning Bolt (#22d3ee)
+      // Cyber Cyan Lightning Bolt (#00E5FF)
       ctx.beginPath();
       ctx.moveTo(282 * s, 112 * s);
       ctx.lineTo(212 * s, 268 * s);
@@ -631,11 +1558,11 @@
       ctx.lineTo(316 * s, 236 * s);
       ctx.lineTo(260 * s, 236 * s);
       ctx.closePath();
-      ctx.fillStyle = '#22d3ee';
+      ctx.fillStyle = '#00E5FF';
       ctx.fill();
       ctx.lineWidth = 10 * s;
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#0b0e14';
+      ctx.strokeStyle = '#0B0E14';
       ctx.stroke();
 
       return canvas.toDataURL('image/png');
@@ -647,56 +1574,52 @@
         generatedIcons[192] = drawAppIconToCanvas(192);
         generatedIcons[512] = drawAppIconToCanvas(512);
 
-        // Attach Apple Touch Icon (180x180)
         const appleIcon = document.createElement('link');
         appleIcon.rel = 'apple-touch-icon';
         appleIcon.sizes = '180x180';
         appleIcon.href = generatedIcons[180];
         document.head.appendChild(appleIcon);
 
-        // Dynamically Inject Web App Manifest via Blob URL
         const manifestObj = {
           name: 'IRON & PACE',
           short_name: 'IRON & PACE',
-          description: '개인용 웨이트 & 유산소 운동 기록 앱',
+          description: '개인용 3분할 웨이트 & 유산소 운동 기록 앱',
           start_url: '.',
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#0b0e14',
-          theme_color: '#0b0e14',
+          background_color: '#0B0E14',
+          theme_color: '#0B0E14',
           icons: [
             { src: generatedIcons[192], sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
             { src: generatedIcons[512], sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
         };
         const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(blob);
         const manifestLink = document.createElement('link');
         manifestLink.rel = 'manifest';
-        manifestLink.href = manifestUrl;
+        manifestLink.href = URL.createObjectURL(blob);
         document.head.appendChild(manifestLink);
 
-        // Set Preview Image in Stats Tab
-        const previewImg = document.getElementById('pwaIconPreview');
-        if (previewImg) previewImg.src = generatedIcons[192];
+        const preview = document.getElementById('pwaIconPreview');
+        if (preview) preview.src = generatedIcons[192];
 
-        // Detect Standalone Display Mode
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        const statusBadge = document.getElementById('pwaStatusBadge');
-        const statusDot = document.getElementById('pwaStatusDot');
-        if (statusBadge && statusDot) {
+        const badge = document.getElementById('pwaStatusBadge');
+        const dot = document.getElementById('pwaStatusDot');
+        if (badge && dot) {
           if (isStandalone) {
-            statusBadge.textContent = '전체화면 앱 모드 실행 중';
-            statusBadge.className = 'text-xs font-extrabold text-limeAccent';
-            statusDot.className = 'w-2 h-2 rounded-full bg-limeAccent shadow-[0_0_8px_#a3e635]';
+            badge.textContent = '전체화면 앱 모드 실행 중';
+            badge.style.color = 'var(--lime)';
+            dot.style.background = 'var(--lime)';
+            dot.style.boxShadow = '0 0 8px var(--lime)';
           } else {
-            statusBadge.textContent = '브라우저 모드 실행 중';
-            statusBadge.className = 'text-xs font-extrabold text-gray-200';
-            statusDot.className = 'w-2 h-2 rounded-full bg-cyanAccent';
+            badge.textContent = '브라우저 모드 실행 중';
+            badge.style.color = 'var(--text-main)';
+            dot.style.background = 'var(--cyan)';
           }
         }
-      } catch (err) {
-        console.error('PWA asset init error:', err);
+      } catch (e) {
+        console.error('PWA init error:', e);
       }
     }
 
@@ -707,11 +1630,9 @@
         start_url: './index.html',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0b0e14',
-        theme_color: '#0b0e14',
-        icons: [
-          { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
+        background_color: '#0B0E14',
+        theme_color: '#0B0E14',
+        icons: [{ src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
       };
       const blob = new Blob([JSON.stringify(staticManifest, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -737,7 +1658,69 @@
     }
 
     // =========================================================
-    // 2. UTILITIES & STORAGE
+    // 2. WEB AUDIO CHIME & VIBRATION
+    // =========================================================
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playRestEndBeep() {
+      if (timerMuted) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [0, 0.22].forEach(offset => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.25, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.19);
+        });
+      } catch (e) {}
+    }
+
+    function playCompleteChord() {
+      if (timerMuted) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function triggerVibrate(pattern) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    // =========================================================
+    // 3. UTILITIES & STORAGE
     // =========================================================
     function getTodayStr() {
       const d = new Date();
@@ -748,8 +1731,7 @@
       if (!dateStr) return '';
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      const days = ['일', '월', '화', '수', '목', '금', '토'];
-      return `${m}월 ${d}일 (${days[dt.getDay()]})`;
+      return `${m}월 ${d}일 (${WEEKDAY_NAMES[dt.getDay()]})`;
     }
 
     function calcPaceAndSpeed(minutes, distKm) {
@@ -778,20 +1760,22 @@
         .replace(/"/g, '&quot;');
     }
 
-    function loadRecords() {
+    function loadData() {
+      // Load workouts (backward compatible)
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          // Seamless migration if previous key had data
-          const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-          if (legacy) {
-            raw = legacy;
-            localStorage.setItem(STORAGE_KEY, legacy);
+          for (const key of LEGACY_KEYS) {
+            const legacy = localStorage.getItem(key);
+            if (legacy) {
+              raw = legacy;
+              localStorage.setItem(STORAGE_KEY, legacy);
+              break;
+            }
           }
         }
         const parsed = raw ? JSON.parse(raw) : [];
         records = Array.isArray(parsed) ? parsed.map(r => {
-          // Normalize cardio duration to minutes if stored as durationSec
           if (r.type === 'cardio' && r.durationMin === undefined && r.durationSec !== undefined) {
             return { ...r, durationMin: Math.round(r.durationSec / 60) };
           }
@@ -799,6 +1783,19 @@
         }) : [];
       } catch (e) {
         records = [];
+      }
+
+      // Load 3-day routines
+      try {
+        const rawR = localStorage.getItem(ROUTINE_STORAGE_KEY);
+        if (rawR) {
+          const parsedR = JSON.parse(rawR);
+          if (parsedR && parsedR.day1 && parsedR.day2 && parsedR.day3) {
+            routines = parsedR;
+          }
+        }
+      } catch (e) {
+        routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
       }
     }
 
@@ -810,70 +1807,60 @@
       }
     }
 
+    function saveRoutines() {
+      try {
+        localStorage.setItem(ROUTINE_STORAGE_KEY, JSON.stringify(routines));
+      } catch (e) {}
+    }
+
     // =========================================================
-    // 3. TOAST & CUSTOM MODAL
+    // 4. TOAST & CUSTOM CONFIRM MODAL
     // =========================================================
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
       const inner = document.getElementById('toastInner');
-      document.getElementById('toastText').textContent = msg;
-
-      if (type === 'cardio') {
-        inner.className = 'px-4 py-2.5 rounded-full bg-cyanAccent text-black text-xs font-extrabold shadow-xl flex items-center gap-2 whitespace-nowrap';
-      } else if (type === 'error') {
-        inner.className = 'px-4 py-2.5 rounded-full bg-red-500 text-white text-xs font-extrabold shadow-xl flex items-center gap-2 whitespace-nowrap';
-      } else {
-        inner.className = 'px-4 py-2.5 rounded-full bg-limeAccent text-black text-xs font-extrabold shadow-xl flex items-center gap-2 whitespace-nowrap';
-      }
-
-      toast.classList.remove('opacity-0', 'translate-y-[-10px]');
-      toast.classList.add('opacity-100', 'translate-y-0');
-
+      inner.textContent = msg;
+      inner.className = 'toast-inner' + (type === 'cardio' ? ' cardio' : type === 'error' ? ' error' : '');
+      toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-[-10px]');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2200);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
     }
 
-    function openConfirmModal(title, desc, onConfirm, confirmText = '확인') {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalDesc').textContent = desc;
-      document.getElementById('modalConfirmBtn').textContent = confirmText;
-      modalCallback = onConfirm;
+    function openConfirmModal(title, desc, onConfirm, okText = '확인') {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      document.getElementById('confirmOkBtn').textContent = okText;
+      confirmCallback = onConfirm;
       document.getElementById('confirmModal').classList.remove('hidden');
     }
 
-    function closeModal() {
+    function closeConfirmModal() {
       document.getElementById('confirmModal').classList.add('hidden');
-      modalCallback = null;
+      confirmCallback = null;
     }
 
-    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
-      const cb = modalCallback;
-      closeModal();
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
       if (typeof cb === 'function') cb();
     });
 
     // =========================================================
-    // 4. NAVIGATION & MODE SWITCHING
+    // 5. NAVIGATION & MODE SWITCHING
     // =========================================================
     function switchTab(tab) {
       currentTab = tab;
       ['log', 'history', 'stats'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          navBtn.classList.remove('text-gray-400');
-          navBtn.classList.add(currentLogMode === 'cardio' && tab === 'log' ? 'text-cyanAccent' : 'text-limeAccent');
-        } else {
-          navBtn.classList.remove('text-limeAccent', 'text-cyanAccent');
-          navBtn.classList.add('text-gray-400');
-        }
+        const nav = document.getElementById(`nav-${t}`);
+        nav.classList.toggle('active', t === tab);
+        nav.classList.toggle('cardio-accent', t === 'log' && tab === 'log' && currentLogMode === 'cardio');
       });
 
       if (tab === 'log') {
-        renderQuickChips();
+        renderRoutineTabs();
+        renderWeightQuickChips();
+        renderCardioQuickChips();
         renderTodayList();
         updateEmptyBanner();
       } else if (tab === 'history') {
@@ -893,84 +1880,123 @@
       const navLog = document.getElementById('nav-log');
 
       if (mode === 'weight') {
-        wBtn.className = 'py-3 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 bg-limeAccent text-black shadow-lg shadow-limeAccent/15';
-        cBtn.className = 'py-3 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 text-gray-400 hover:text-white';
+        wBtn.className = 'mode-btn active-weight';
+        cBtn.className = 'mode-btn';
         document.getElementById('weightFormArea').classList.remove('hidden');
         document.getElementById('cardioFormArea').classList.add('hidden');
-        dot.className = 'w-3 h-3 rounded-full bg-limeAccent shadow-[0_0_12px_#a3e635] transition-colors duration-300';
-        if (currentTab === 'log') {
-          navLog.classList.remove('text-cyanAccent');
-          navLog.classList.add('text-limeAccent');
-        }
+        dot.classList.remove('cardio');
+        navLog.classList.remove('cardio-accent');
       } else {
-        cBtn.className = 'py-3 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 bg-cyanAccent text-black shadow-lg shadow-cyanAccent/15';
-        wBtn.className = 'py-3 rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 text-gray-400 hover:text-white';
-        document.getElementById('cardioFormArea').classList.remove('hidden');
+        wBtn.className = 'mode-btn';
+        cBtn.className = 'mode-btn active-cardio';
         document.getElementById('weightFormArea').classList.add('hidden');
-        dot.className = 'w-3 h-3 rounded-full bg-cyanAccent shadow-[0_0_12px_#22d3ee] transition-colors duration-300';
-        if (currentTab === 'log') {
-          navLog.classList.remove('text-limeAccent');
-          navLog.classList.add('text-cyanAccent');
-        }
+        document.getElementById('cardioFormArea').classList.remove('hidden');
+        dot.classList.add('cardio');
+        if (currentTab === 'log') navLog.classList.add('cardio-accent');
       }
     }
 
     // =========================================================
-    // 5. LOGGING: CHIPS, PREV RECORD, VOLUME/PACE, CRUD
+    // 6. 3-DAY SPLIT ROUTINE & EXERCISE SHORTCUTS
     // =========================================================
-    function getUniqueExercises(type) {
-      const defaults = type === 'weight' ? DEFAULT_WEIGHT_EXERCISES : DEFAULT_CARDIO_EXERCISES;
-      const custom = records.filter(r => r.type === type).map(r => r.exercise);
-      return [...new Set([...defaults, ...custom])];
+    function detectTodayRoutine() {
+      const todayDay = new Date().getDay(); // 0=일 .. 6=토
+      for (const key of ['day1', 'day2', 'day3']) {
+        if (routines[key].weekdays.includes(todayDay)) {
+          todayRecommendedKey = key;
+          selectedRoutineKey = key;
+          return;
+        }
+      }
+      todayRecommendedKey = null;
+      selectedRoutineKey = 'day1';
     }
 
-    function renderQuickChips() {
-      const wList = getUniqueExercises('weight');
-      const wSelected = document.getElementById('weightExerciseInput').value.trim();
-      document.getElementById('weightExerciseList').innerHTML = wList
-        .map(ex => `<option value="${escapeHtml(ex)}"></option>`).join('');
-      document.getElementById('weightQuickChips').innerHTML = wList.map(ex => {
-        const active = ex === wSelected;
-        return `<button type="button" onclick="selectWeightExercise('${escapeHtml(ex).replace(/'/g, "\\'")}')"
-          class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition active:scale-95 ${
-            active ? 'bg-limeAccent text-black border-limeAccent font-bold' : 'bg-gymBg text-gray-300 border-gymBorder hover:border-limeAccent/50'
-          }">${escapeHtml(ex)}</button>`;
-      }).join('');
+    function getAllWeightExercisesNoDup() {
+      const fromRoutines = [
+        ...routines.day1.exercises,
+        ...routines.day2.exercises,
+        ...routines.day3.exercises
+      ];
+      const fromRecords = records.filter(r => r.type === 'weight').map(r => r.exercise);
+      return [...new Set([...fromRoutines, ...CLASSIC_WEIGHT_EXERCISES, ...fromRecords])];
+    }
 
-      const cList = getUniqueExercises('cardio');
-      const cSelected = document.getElementById('cardioExerciseInput').value.trim();
-      document.getElementById('cardioExerciseList').innerHTML = cList
-        .map(ex => `<option value="${escapeHtml(ex)}"></option>`).join('');
-      document.getElementById('cardioQuickChips').innerHTML = cList.map(ex => {
-        const active = ex === cSelected;
-        return `<button type="button" onclick="selectCardioExercise('${escapeHtml(ex).replace(/'/g, "\\'")}')"
-          class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition active:scale-95 ${
-            active ? 'bg-cyanAccent text-black border-cyanAccent font-bold' : 'bg-gymBg text-gray-300 border-gymBorder hover:border-cyanAccent/50'
-          }">${escapeHtml(ex)}</button>`;
+    function renderRoutineTabs() {
+      const container = document.getElementById('routineTabs');
+      const tabs = ['day1', 'day2', 'day3', 'all'];
+      container.innerHTML = tabs.map(key => {
+        const isActive = selectedRoutineKey === key;
+        if (key === 'all') {
+          return `
+            <button type="button" class="routine-tab ${isActive ? 'active' : ''}" onclick="selectRoutineTab('all')">
+              <span class="rt-title">전체</span>
+              <span class="rt-sub">모든 종목</span>
+            </button>`;
+        }
+        const r = routines[key];
+        const daysStr = r.weekdays.map(d => WEEKDAY_NAMES[d]).join('·') || '요일없음';
+        const isTodayRec = todayRecommendedKey === key;
+        return `
+          <button type="button" class="routine-tab ${isActive ? 'active' : ''}" onclick="selectRoutineTab('${key}')">
+            ${isTodayRec ? '<span class="today-badge">오늘 추천</span>' : ''}
+            <span class="rt-title">${escapeHtml(r.name)}</span>
+            <span class="rt-sub">${escapeHtml(daysStr)} · ${escapeHtml(r.label)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function selectRoutineTab(key) {
+      selectedRoutineKey = key;
+      renderRoutineTabs();
+      renderWeightQuickChips();
+    }
+
+    function getLoggedExercisesForSelectedDate() {
+      const dateStr = document.getElementById('logDate').value || getTodayStr();
+      return new Set(records.filter(r => r.date === dateStr && r.type === 'weight').map(r => r.exercise));
+    }
+
+    function renderWeightQuickChips() {
+      const list = selectedRoutineKey === 'all'
+        ? getAllWeightExercisesNoDup()
+        : routines[selectedRoutineKey].exercises;
+
+      const currentEx = document.getElementById('weightExerciseInput').value.trim();
+      const loggedToday = getLoggedExercisesForSelectedDate();
+
+      document.getElementById('weightQuickChips').innerHTML = list.map(ex => {
+        const isSel = ex === currentEx;
+        const isDone = loggedToday.has(ex);
+        return `
+          <button type="button" class="ex-pill ${isSel ? 'selected' : ''}" onclick="selectWeightExercise('${escapeHtml(ex).replace(/'/g, "\\'")}')">
+            ${isDone ? '<span class="done-check">✓</span>' : ''}
+            <span>${escapeHtml(ex)}</span>
+          </button>`;
       }).join('');
     }
 
     function selectWeightExercise(name) {
       document.getElementById('weightExerciseInput').value = name;
+      completedSets = 0;
+      stopRestTimer(true);
       onWeightExerciseChange();
-    }
-
-    function selectCardioExercise(name) {
-      document.getElementById('cardioExerciseInput').value = name;
-      onCardioExerciseChange();
+      renderSetProgress();
     }
 
     function onWeightExerciseChange() {
-      renderQuickChips();
+      renderWeightQuickChips();
       const name = document.getElementById('weightExerciseInput').value.trim();
       const card = document.getElementById('weightPrevCard');
+
       if (!name) {
         card.classList.add('hidden');
         lastWeightPrev = null;
         return;
       }
+
       const matching = records
-        .filter(r => r.type === 'weight' && r.exercise === name && r.id !== editingRecordId)
+        .filter(r => r.type === 'weight' && r.exercise === name)
         .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 
       if (matching.length === 0) {
@@ -978,6 +2004,7 @@
         lastWeightPrev = null;
         return;
       }
+
       lastWeightPrev = matching[0];
       const maxPr = Math.max(...matching.map(r => Number(r.weight) || 0));
 
@@ -994,11 +2021,352 @@
       document.getElementById('weightSets').value = lastWeightPrev.sets;
       document.getElementById('weightReps').value = lastWeightPrev.reps;
       updateWeightVolume();
+      renderSetProgress();
       showToast('직전 웨이트 값을 불러왔습니다!');
     }
 
+    // ── Routine Editor Modal Logic ──
+    function openRoutineModal() {
+      editRoutineDraft = JSON.parse(JSON.stringify(routines));
+      editRoutineDayKey = selectedRoutineKey === 'all' ? 'day1' : selectedRoutineKey;
+      renderRoutineEditor();
+      document.getElementById('routineModal').classList.remove('hidden');
+    }
+
+    function closeRoutineModal() {
+      document.getElementById('routineModal').classList.add('hidden');
+    }
+
+    function selectEditRoutineDay(key) {
+      editRoutineDayKey = key;
+      renderRoutineEditor();
+    }
+
+    function renderRoutineEditor() {
+      const day = editRoutineDraft[editRoutineDayKey];
+      // Update Day Tabs
+      const tabs = document.querySelectorAll('#editRoutineDayTabs button');
+      ['day1', 'day2', 'day3'].forEach((k, idx) => {
+        tabs[idx].className = 'filter-pill' + (k === editRoutineDayKey ? ' active-weight' : '');
+      });
+
+      document.getElementById('editRoutineLabel').value = day.label;
+
+      // Weekday chips (월~일)
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      document.getElementById('editWeekdayChips').innerHTML = order.map(d => {
+        const active = day.weekdays.includes(d);
+        return `<button type="button" class="weekday-chip ${active ? 'active' : ''}" onclick="toggleEditWeekday(${d})">${WEEKDAY_NAMES[d]}</button>`;
+      }).join('');
+
+      // Exercises list
+      const listEl = document.getElementById('editRoutineExList');
+      if (day.exercises.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px;">등록된 종목이 없습니다.</div>`;
+      } else {
+        listEl.innerHTML = day.exercises.map((ex, i) => `
+          <div class="routine-edit-item">
+            <span>${escapeHtml(ex)}</span>
+            <button type="button" class="btn-icon-del" onclick="removeExerciseFromEditDay(${i})">삭제</button>
+          </div>`).join('');
+      }
+    }
+
+    function updateEditRoutineLabel() {
+      editRoutineDraft[editRoutineDayKey].label = document.getElementById('editRoutineLabel').value;
+    }
+
+    function toggleEditWeekday(dayNum) {
+      const arr = editRoutineDraft[editRoutineDayKey].weekdays;
+      const idx = arr.indexOf(dayNum);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+      } else {
+        // Remove from other days so each weekday maps cleanly
+        ['day1', 'day2', 'day3'].forEach(k => {
+          const otherIdx = editRoutineDraft[k].weekdays.indexOf(dayNum);
+          if (otherIdx >= 0) editRoutineDraft[k].weekdays.splice(otherIdx, 1);
+        });
+        arr.push(dayNum);
+        arr.sort((a, b) => (a === 0 ? 7 : a) - (b === 0 ? 7 : b));
+      }
+      renderRoutineEditor();
+    }
+
+    function addExerciseToEditDay() {
+      const input = document.getElementById('editAddExInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const arr = editRoutineDraft[editRoutineDayKey].exercises;
+      if (!arr.includes(val)) {
+        arr.push(val);
+      }
+      input.value = '';
+      renderRoutineEditor();
+    }
+
+    function removeExerciseFromEditDay(idx) {
+      editRoutineDraft[editRoutineDayKey].exercises.splice(idx, 1);
+      renderRoutineEditor();
+    }
+
+    function saveRoutineChanges() {
+      routines = JSON.parse(JSON.stringify(editRoutineDraft));
+      saveRoutines();
+      detectTodayRoutine();
+      renderRoutineTabs();
+      renderWeightQuickChips();
+      closeRoutineModal();
+      showToast('3분할 루틴이 저장되었습니다!');
+    }
+
+    // =========================================================
+    // 7. LIVE SET COUNTER, 1-MINUTE REST TIMER & COMPLETION MODAL
+    // =========================================================
+    function getTargetSets() {
+      return Math.max(1, parseInt(document.getElementById('weightSets').value, 10) || 4);
+    }
+
+    function adjustNumber(id, delta, minVal) {
+      const el = document.getElementById(id);
+      let val = parseFloat(el.value) || 0;
+      val = Math.max(minVal, Math.round((val + delta) * 10) / 10);
+      el.value = val;
+      updateWeightVolume();
+    }
+
+    function adjustTargetSets(delta) {
+      const el = document.getElementById('weightSets');
+      let val = parseInt(el.value, 10) || 4;
+      val = Math.max(1, Math.min(20, val + delta));
+      el.value = val;
+      onTargetSetsInput();
+    }
+
+    function onTargetSetsInput() {
+      updateWeightVolume();
+      renderSetProgress();
+    }
+
+    function updateWeightVolume() {
+      const kg = parseFloat(document.getElementById('weightKg').value) || 0;
+      const sets = getTargetSets();
+      const reps = parseInt(document.getElementById('weightReps').value, 10) || 0;
+      const vol = Math.round(kg * sets * reps * 10) / 10;
+      document.getElementById('volumePreview').textContent = `총 볼륨 ${vol.toLocaleString()} kg`;
+    }
+
+    function renderSetProgress() {
+      const target = getTargetSets();
+      document.getElementById('completedSetsText').textContent = completedSets;
+      document.getElementById('targetSetsText').textContent = target;
+
+      const dotsEl = document.getElementById('setProgressDots');
+      let html = '';
+      for (let i = 0; i < target; i++) {
+        html += `<div class="set-dot ${i < completedSets ? 'completed' : ''}"></div>`;
+      }
+      dotsEl.innerHTML = html;
+
+      const btn = document.getElementById('btnFinishSet');
+      const label = document.getElementById('btnFinishSetLabel');
+      if (completedSets >= target - 1) {
+        btn.classList.add('final-set');
+        label.textContent = '마지막 세트 종료 🏆';
+      } else {
+        btn.classList.remove('final-set');
+        label.textContent = '세트 종료 (1분 휴식)';
+      }
+    }
+
+    function resetSetProgress() {
+      completedSets = 0;
+      stopRestTimer(true);
+      renderSetProgress();
+      showToast('세트 진행 현황을 초기화했습니다.');
+    }
+
+    function handleFinishSet() {
+      ensureAudioCtx();
+      const ex = document.getElementById('weightExerciseInput').value.trim();
+      if (!ex) {
+        showToast('먼저 운동 종목을 선택하거나 입력해 주세요.', 'error');
+        return;
+      }
+
+      const target = getTargetSets();
+      completedSets += 1;
+      renderSetProgress();
+
+      if (completedSets < target) {
+        // Case A: Start 60-second rest timer
+        startRestTimer(60);
+      } else {
+        // Case B: Exercise Complete!
+        stopRestTimer(true);
+        playCompleteChord();
+        triggerVibrate([150, 80, 150, 80, 250]);
+        openCompleteModal();
+      }
+    }
+
+    // ── Timestamp-Delta Rest Timer ──
+    function startRestTimer(seconds) {
+      stopRestTimer(false);
+      timerTotalSec = seconds;
+      timerRemainingSec = seconds;
+      timerPaused = false;
+      timerEndTime = Date.now() + seconds * 1000;
+
+      document.getElementById('restTimerBox').classList.remove('hidden');
+      document.getElementById('btnPauseResume').textContent = '일시정지';
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        const diffMs = timerEndTime - Date.now();
+        if (diffMs <= 0) {
+          timerRemainingSec = 0;
+          updateTimerDisplay();
+          stopRestTimer(true);
+          playRestEndBeep();
+          triggerVibrate([200, 100, 200]);
+          showToast('⏰ 1분 휴식 끝! 다음 세트를 시작하세요!');
+        } else {
+          timerRemainingSec = Math.ceil(diffMs / 1000);
+          updateTimerDisplay();
+        }
+      }, 200);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timerRemainingSec / 60);
+      const s = timerRemainingSec % 60;
+      document.getElementById('timerDigits').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const pct = Math.max(0, Math.min(100, (timerRemainingSec / Math.max(1, timerTotalSec)) * 100));
+      document.getElementById('timerBarFill').style.width = `${pct}%`;
+    }
+
+    function adjustRestTimer(deltaSec) {
+      if (timerPaused) {
+        timerRemainingSec = Math.max(5, timerRemainingSec + deltaSec);
+        timerTotalSec = Math.max(timerTotalSec, timerRemainingSec);
+      } else {
+        timerEndTime = Math.max(Date.now() + 1000, timerEndTime + deltaSec * 1000);
+        timerRemainingSec = Math.ceil((timerEndTime - Date.now()) / 1000);
+        timerTotalSec = Math.max(timerTotalSec, timerRemainingSec);
+      }
+      updateTimerDisplay();
+    }
+
+    function togglePauseRestTimer() {
+      if (!timerInterval) return;
+      if (!timerPaused) {
+        timerPaused = true;
+        timerRemainingSec = Math.max(1, Math.ceil((timerEndTime - Date.now()) / 1000));
+        document.getElementById('btnPauseResume').textContent = '재개';
+      } else {
+        timerPaused = false;
+        timerEndTime = Date.now() + timerRemainingSec * 1000;
+        document.getElementById('btnPauseResume').textContent = '일시정지';
+      }
+    }
+
+    function skipRestTimer() {
+      stopRestTimer(true);
+      showToast('휴식을 건너뛰고 다음 세트를 준비합니다.');
+    }
+
+    function stopRestTimer(hideBox) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerPaused = false;
+      if (hideBox) {
+        document.getElementById('restTimerBox').classList.add('hidden');
+      }
+    }
+
+    function toggleTimerMute() {
+      timerMuted = !timerMuted;
+      document.getElementById('btnMuteToggle').textContent = timerMuted ? '🔇 음소거' : '🔊 소리 ON';
+    }
+
+    // ── Exercise Completion Modal ──
+    function openCompleteModal() {
+      const ex = document.getElementById('weightExerciseInput').value.trim();
+      const kg = parseFloat(document.getElementById('weightKg').value) || 0;
+      const sets = getTargetSets();
+      const reps = parseInt(document.getElementById('weightReps').value, 10) || 0;
+      const vol = Math.round(kg * sets * reps * 10) / 10;
+
+      document.getElementById('completeModalSub').textContent = `${ex} · ${sets}세트 완료!`;
+      document.getElementById('completeModalDetail').textContent = `${kg}kg × ${reps}회 · 총 볼륨 ${vol.toLocaleString()}kg`;
+      document.getElementById('completeModal').classList.remove('hidden');
+    }
+
+    function closeCompleteModal() {
+      document.getElementById('completeModal').classList.add('hidden');
+    }
+
+    function completeAndNextExercise() {
+      closeCompleteModal();
+      const saved = saveWeightRecord(true);
+      if (!saved) return;
+
+      completedSets = 0;
+      renderSetProgress();
+
+      // Auto-select next uncompleted exercise in current Day routine
+      if (selectedRoutineKey !== 'all') {
+        const list = routines[selectedRoutineKey].exercises;
+        const loggedToday = getLoggedExercisesForSelectedDate();
+        const nextEx = list.find(ex => !loggedToday.has(ex));
+        if (nextEx) {
+          selectWeightExercise(nextEx);
+          showToast(`다음 운동: ${nextEx}`);
+          return;
+        } else {
+          showToast('🎉 오늘 루틴 전체 완료! 고생하셨습니다!');
+          return;
+        }
+      }
+      showToast('기록이 저장되었습니다!');
+    }
+
+    function completeAndSaveOnly() {
+      closeCompleteModal();
+      saveWeightRecord();
+      completedSets = 0;
+      renderSetProgress();
+    }
+
+    function completeAddOneMoreSet() {
+      closeCompleteModal();
+      adjustTargetSets(1);
+      startRestTimer(60);
+      showToast('목표 세트가 1세트 추가되었습니다! (1분 휴식)');
+    }
+
+    // =========================================================
+    // 8. CARDIO & WORKOUT CRUD
+    // =========================================================
+    function renderCardioQuickChips() {
+      const current = document.getElementById('cardioExerciseInput').value.trim();
+      document.getElementById('cardioQuickChips').innerHTML = DEFAULT_CARDIO_EXERCISES.map(ex => {
+        const sel = ex === current;
+        return `<button type="button" class="ex-pill ${sel ? 'selected-cardio' : ''}" onclick="selectCardioExercise('${ex}')">${ex}</button>`;
+      }).join('');
+    }
+
+    function selectCardioExercise(name) {
+      document.getElementById('cardioExerciseInput').value = name;
+      onCardioExerciseChange();
+    }
+
     function onCardioExerciseChange() {
-      renderQuickChips();
+      renderCardioQuickChips();
       const name = document.getElementById('cardioExerciseInput').value.trim();
       const card = document.getElementById('cardioPrevCard');
       if (!name) {
@@ -1007,7 +2375,7 @@
         return;
       }
       const matching = records
-        .filter(r => r.type === 'cardio' && r.exercise === name && r.id !== editingRecordId)
+        .filter(r => r.type === 'cardio' && r.exercise === name)
         .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 
       if (matching.length === 0) {
@@ -1017,7 +2385,6 @@
       }
       lastCardioPrev = matching[0];
       const { pace } = calcPaceAndSpeed(lastCardioPrev.durationMin, lastCardioPrev.distance);
-
       document.getElementById('cardioPrevDate').textContent = formatDateKorean(lastCardioPrev.date);
       document.getElementById('cardioPrevDist').textContent = `${Number(lastCardioPrev.distance).toFixed(2)} km`;
       document.getElementById('cardioPrevTime').textContent = `${lastCardioPrev.durationMin}분`;
@@ -1033,22 +2400,6 @@
       showToast('직전 유산소 값을 불러왔습니다!', 'cardio');
     }
 
-    function adjustNumber(inputId, delta, minVal) {
-      const el = document.getElementById(inputId);
-      let val = parseFloat(el.value) || 0;
-      val = Math.max(minVal, Math.round((val + delta) * 10) / 10);
-      el.value = val;
-      updateWeightVolume();
-    }
-
-    function updateWeightVolume() {
-      const kg = parseFloat(document.getElementById('weightKg').value) || 0;
-      const sets = parseInt(document.getElementById('weightSets').value, 10) || 0;
-      const reps = parseInt(document.getElementById('weightReps').value, 10) || 0;
-      const vol = Math.round(kg * sets * reps * 10) / 10;
-      document.getElementById('volumePreview').textContent = `총 볼륨 ${vol.toLocaleString()} kg`;
-    }
-
     function updateCardioMetrics() {
       const mins = parseFloat(document.getElementById('cardioMin').value) || 0;
       const dist = parseFloat(document.getElementById('cardioDist').value) || 0;
@@ -1057,45 +2408,33 @@
       document.getElementById('liveSpeedBadge').textContent = speed;
     }
 
-    function saveWeightRecord() {
+    function saveWeightRecord(silent = false) {
       const date = document.getElementById('logDate').value || getTodayStr();
       const exercise = document.getElementById('weightExerciseInput').value.trim();
       const weight = parseFloat(document.getElementById('weightKg').value);
-      const sets = parseInt(document.getElementById('weightSets').value, 10);
+      const sets = getTargetSets();
       const reps = parseInt(document.getElementById('weightReps').value, 10);
-      const memo = document.getElementById('weightMemo').value.trim();
 
       if (!exercise) {
         showToast('운동 종목명을 입력해 주세요.', 'error');
-        document.getElementById('weightExerciseInput').focus();
-        return;
+        return false;
       }
-      if (isNaN(weight) || weight < 0 || !sets || sets < 1 || !reps || reps < 1) {
-        showToast('무게, 세트, 횟수를 올바르게 입력해 주세요.', 'error');
-        return;
-      }
-
-      if (editingRecordId) {
-        const idx = records.findIndex(r => r.id === editingRecordId);
-        if (idx !== -1) {
-          records[idx] = { ...records[idx], type: 'weight', date, exercise, weight, sets, reps, memo };
-        }
-        cancelEdit();
-        showToast('웨이트 기록이 수정되었습니다!');
-      } else {
-        records.push({
-          id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          type: 'weight', date, exercise, weight, sets, reps, memo, createdAt: Date.now()
-        });
-        document.getElementById('weightMemo').value = '';
-        showToast(`${exercise} ${weight}kg 기록 완료!`);
+      if (isNaN(weight) || weight < 0 || !reps || reps < 1) {
+        showToast('무게와 횟수를 올바르게 입력해 주세요.', 'error');
+        return false;
       }
 
+      records.push({
+        id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'weight', date, exercise, weight, sets, reps, createdAt: Date.now()
+      });
       saveRecords();
-      renderQuickChips();
+      renderWeightQuickChips();
       onWeightExerciseChange();
       renderTodayList();
       updateEmptyBanner();
+      if (!silent) showToast(`${exercise} ${weight}kg 기록 완료!`);
+      return true;
     }
 
     function saveCardioRecord() {
@@ -1103,11 +2442,9 @@
       const exercise = document.getElementById('cardioExerciseInput').value.trim();
       const durationMin = parseFloat(document.getElementById('cardioMin').value) || 0;
       const distance = parseFloat(document.getElementById('cardioDist').value) || 0;
-      const memo = document.getElementById('cardioMemo').value.trim();
 
       if (!exercise) {
-        showToast('유산소 종목을 입력해 주세요.', 'error');
-        document.getElementById('cardioExerciseInput').focus();
+        showToast('유산소 종목을 선택하거나 입력해 주세요.', 'error');
         return;
       }
       if (durationMin <= 0 && distance <= 0) {
@@ -1115,72 +2452,22 @@
         return;
       }
 
-      if (editingRecordId) {
-        const idx = records.findIndex(r => r.id === editingRecordId);
-        if (idx !== -1) {
-          records[idx] = { ...records[idx], type: 'cardio', date, exercise, durationMin, distance, memo };
-        }
-        cancelEdit();
-        showToast('유산소 기록이 수정되었습니다!', 'cardio');
-      } else {
-        records.push({
-          id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          type: 'cardio', date, exercise, durationMin, distance, memo, createdAt: Date.now()
-        });
-        document.getElementById('cardioMemo').value = '';
-        showToast(`${exercise} ${distance.toFixed(2)}km 기록 완료!`, 'cardio');
-      }
-
+      records.push({
+        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'cardio', date, exercise, durationMin, distance, createdAt: Date.now()
+      });
       saveRecords();
-      renderQuickChips();
       onCardioExerciseChange();
       renderTodayList();
       updateEmptyBanner();
-    }
-
-    function startEditRecord(id) {
-      const rec = records.find(r => r.id === id);
-      if (!rec) return;
-
-      editingRecordId = id;
-      switchTab('log');
-      setLogMode(rec.type);
-      document.getElementById('logDate').value = rec.date;
-      document.getElementById('editModeBanner').classList.remove('hidden');
-
-      if (rec.type === 'weight') {
-        document.getElementById('weightExerciseInput').value = rec.exercise;
-        document.getElementById('weightKg').value = rec.weight;
-        document.getElementById('weightSets').value = rec.sets;
-        document.getElementById('weightReps').value = rec.reps;
-        document.getElementById('weightMemo').value = rec.memo || '';
-        document.getElementById('saveWeightBtn').textContent = '웨이트 기록 수정 완료';
-        updateWeightVolume();
-        onWeightExerciseChange();
-      } else {
-        document.getElementById('cardioExerciseInput').value = rec.exercise;
-        document.getElementById('cardioMin').value = rec.durationMin;
-        document.getElementById('cardioDist').value = Number(rec.distance).toFixed(2);
-        document.getElementById('cardioMemo').value = rec.memo || '';
-        document.getElementById('saveCardioBtn').textContent = '유산소 기록 수정 완료';
-        updateCardioMetrics();
-        onCardioExerciseChange();
-      }
-      renderTodayList();
-    }
-
-    function cancelEdit() {
-      editingRecordId = null;
-      document.getElementById('editModeBanner').classList.add('hidden');
-      document.getElementById('saveWeightBtn').textContent = '웨이트 기록 저장';
-      document.getElementById('saveCardioBtn').textContent = '유산소 기록 저장';
+      showToast(`${exercise} ${distance.toFixed(2)}km 기록 완료!`, 'cardio');
     }
 
     function deleteRecord(id) {
-      openConfirmModal('기록 삭제', '이 운동 기록을 삭제할까요?', () => {
+      openConfirmModal('기록 삭제', '선택한 운동 기록을 삭제할까요?', () => {
         records = records.filter(r => r.id !== id);
-        if (editingRecordId === id) cancelEdit();
         saveRecords();
+        renderWeightQuickChips();
         renderTodayList();
         if (currentTab === 'history') renderHistory();
         if (currentTab === 'stats') renderStats();
@@ -1190,80 +2477,60 @@
     }
 
     function onDateChange() {
-      const selected = document.getElementById('logDate').value;
+      const selected = document.getElementById('logDate').value || getTodayStr();
       const isToday = selected === getTodayStr();
       document.getElementById('todayListTitle').textContent = isToday
         ? '오늘의 운동 기록'
         : `${formatDateKorean(selected)} 운동 기록`;
+      renderWeightQuickChips();
       renderTodayList();
     }
 
     function renderRecordCardHtml(rec) {
       const isWeight = rec.type === 'weight';
-      const badgeColor = isWeight
-        ? 'bg-limeAccent/15 text-limeAccent border-limeAccent/30'
-        : 'bg-cyanAccent/15 text-cyanAccent border-cyanAccent/30';
-      const accentBorder = isWeight ? 'border-l-limeAccent' : 'border-l-cyanAccent';
-
-      let mainStats = '';
+      let metricsHtml = '';
       if (isWeight) {
         const vol = Math.round(rec.weight * rec.sets * rec.reps * 10) / 10;
-        mainStats = `
-          <div class="flex items-baseline gap-2 mt-1.5 tabular-nums">
-            <span class="text-lg font-extrabold text-white">${rec.weight}kg</span>
-            <span class="text-xs font-bold text-gray-300">${rec.sets}세트 × ${rec.reps}회</span>
-            <span class="text-[11px] text-gray-500 ml-auto">볼륨 ${vol.toLocaleString()}kg</span>
+        metricsHtml = `
+          <div class="record-metrics tabular">
+            <span style="font-size:17px; font-weight:900;">${rec.weight}kg</span>
+            <span style="font-size:12px; font-weight:700; color:var(--text-sub);">${rec.sets}세트 × ${rec.reps}회</span>
+            <span style="font-size:11px; color:var(--text-muted); margin-left:auto;">볼륨 ${vol.toLocaleString()}kg</span>
           </div>`;
       } else {
         const { pace } = calcPaceAndSpeed(rec.durationMin, rec.distance);
-        mainStats = `
-          <div class="flex items-baseline gap-2.5 mt-1.5 tabular-nums">
-            <span class="text-lg font-extrabold text-white">${Number(rec.distance).toFixed(2)}km</span>
-            <span class="text-xs font-bold text-gray-300">${rec.durationMin}분</span>
-            <span class="text-[11px] font-bold text-cyanAccent ml-auto">${pace}</span>
+        metricsHtml = `
+          <div class="record-metrics tabular">
+            <span style="font-size:17px; font-weight:900;">${Number(rec.distance).toFixed(2)}km</span>
+            <span style="font-size:12px; font-weight:700; color:var(--text-sub);">${rec.durationMin}분</span>
+            <span style="font-size:11px; font-weight:800; color:var(--cyan); margin-left:auto;">${pace}</span>
           </div>`;
       }
 
-      const memoHtml = rec.memo
-        ? `<p class="text-[11px] text-gray-400 mt-1.5 bg-gymBg/70 rounded-lg px-2.5 py-1.5">${escapeHtml(rec.memo)}</p>`
-        : '';
-
       return `
-        <div class="bg-gymCard rounded-2xl border border-gymBorder border-l-4 ${accentBorder} p-3.5 transition hover:bg-gymCardHover">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${badgeColor} shrink-0">
-                ${isWeight ? '웨이트' : '유산소'}
-              </span>
-              <h4 class="text-sm font-bold text-white truncate">${escapeHtml(rec.exercise)}</h4>
+        <div class="record-card ${isWeight ? '' : 'cardio'}">
+          <div class="record-top">
+            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+              <span class="${isWeight ? 'tag-lime' : 'tag-cyan'}">${isWeight ? '웨이트' : '유산소'}</span>
+              <span class="record-title">${escapeHtml(rec.exercise)}</span>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="startEditRecord('${rec.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gymBg transition text-xs" title="수정">✏️</button>
-              <button type="button" onclick="deleteRecord('${rec.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-gymBg transition text-xs" title="삭제">🗑️</button>
-            </div>
+            <button type="button" class="btn-icon-del" onclick="deleteRecord('${rec.id}')">삭제</button>
           </div>
-          ${mainStats}
-          ${memoHtml}
+          ${metricsHtml}
         </div>`;
     }
 
     function renderTodayList() {
-      const selectedDate = document.getElementById('logDate').value || getTodayStr();
-      const dayRecords = records
-        .filter(r => r.date === selectedDate)
-        .sort((a, b) => b.createdAt - a.createdAt);
+      const dateStr = document.getElementById('logDate').value || getTodayStr();
+      const list = records.filter(r => r.date === dateStr).sort((a, b) => b.createdAt - a.createdAt);
+      document.getElementById('todayCountBadge').textContent = list.length;
 
-      document.getElementById('todayCountBadge').textContent = dayRecords.length;
-      const container = document.getElementById('todayRecordList');
-
-      if (dayRecords.length === 0) {
-        container.innerHTML = `
-          <div class="bg-gymCard/50 border border-dashed border-gymBorder rounded-2xl py-8 text-center">
-            <p class="text-xs text-gray-500">아직 기록된 운동이 없습니다.</p>
-          </div>`;
+      const el = document.getElementById('todayRecordList');
+      if (list.length === 0) {
+        el.innerHTML = `<div class="card" style="text-align:center; border-style:dashed; color:var(--text-muted); font-size:12px; padding:26px;">아직 기록된 운동이 없습니다.</div>`;
         return;
       }
-      container.innerHTML = dayRecords.map(renderRecordCardHtml).join('');
+      el.innerHTML = list.map(renderRecordCardHtml).join('');
     }
 
     function updateEmptyBanner() {
@@ -1271,49 +2538,32 @@
     }
 
     // =========================================================
-    // 6. TAB 2: HISTORY & CHARTS
+    // 9. TAB 2: HISTORY & INLINE SVG CHARTS
     // =========================================================
     function setHistoryFilter(filter) {
       historyFilter = filter;
-      const map = { all: 'filterAll', weight: 'filterWeight', cardio: 'filterCardio' };
-      Object.entries(map).forEach(([k, id]) => {
-        const el = document.getElementById(id);
-        if (k === filter) {
-          if (k === 'weight') el.className = 'py-2.5 rounded-xl text-xs font-bold transition bg-limeAccent text-black';
-          else if (k === 'cardio') el.className = 'py-2.5 rounded-xl text-xs font-bold transition bg-cyanAccent text-black';
-          else el.className = 'py-2.5 rounded-xl text-xs font-bold transition bg-white text-black';
-        } else {
-          el.className = 'py-2.5 rounded-xl text-xs font-bold transition text-gray-400 hover:text-white';
-        }
-      });
+      document.getElementById('filterAll').className = 'filter-pill' + (filter === 'all' ? ' active-all' : '');
+      document.getElementById('filterWeight').className = 'filter-pill' + (filter === 'weight' ? ' active-weight' : '');
+      document.getElementById('filterCardio').className = 'filter-pill' + (filter === 'cardio' ? ' active-cardio' : '');
       populateHistoryExerciseSelect();
       renderHistory();
     }
 
     function populateHistoryExerciseSelect() {
       const sel = document.getElementById('historyExerciseSelect');
-      const prevVal = sel.value;
+      const prev = sel.value;
       const filtered = historyFilter === 'all' ? records : records.filter(r => r.type === historyFilter);
-      const uniqueNames = [...new Set(filtered.map(r => r.exercise))].sort();
-
-      sel.innerHTML = `<option value="">모든 종목 (${uniqueNames.length})</option>` +
-        uniqueNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-
-      if (uniqueNames.includes(prevVal)) sel.value = prevVal;
+      const names = [...new Set(filtered.map(r => r.exercise))].sort();
+      sel.innerHTML = `<option value="">모든 종목 (${names.length})</option>` +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      if (names.includes(prev)) sel.value = prev;
     }
 
     function renderHistory() {
       const exFilter = document.getElementById('historyExerciseSelect').value;
-      const keyword = document.getElementById('historySearchInput').value.trim().toLowerCase();
-
       const filtered = records.filter(r => {
         if (historyFilter !== 'all' && r.type !== historyFilter) return false;
         if (exFilter && r.exercise !== exFilter) return false;
-        if (keyword) {
-          const inEx = r.exercise.toLowerCase().includes(keyword);
-          const inMemo = (r.memo || '').toLowerCase().includes(keyword);
-          if (!inEx && !inMemo) return false;
-        }
         return true;
       }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 
@@ -1321,10 +2571,7 @@
 
       const timeline = document.getElementById('historyTimeline');
       if (filtered.length === 0) {
-        timeline.innerHTML = `
-          <div class="bg-gymCard/50 border border-dashed border-gymBorder rounded-2xl py-12 text-center">
-            <p class="text-sm font-semibold text-gray-400">조건에 맞는 기록이 없습니다.</p>
-          </div>`;
+        timeline.innerHTML = `<div class="card" style="text-align:center; border-style:dashed; color:var(--text-muted); font-size:13px; padding:34px;">조건에 맞는 기록이 없습니다.</div>`;
         return;
       }
 
@@ -1335,15 +2582,14 @@
       });
 
       timeline.innerHTML = Object.entries(grouped).map(([date, list]) => `
-        <div class="space-y-2">
-          <div class="flex items-center gap-2 px-1">
-            <span class="text-xs font-extrabold text-gray-300 tabular-nums">${date}</span>
-            <span class="text-xs text-gray-500">${formatDateKorean(date)}</span>
-            <div class="flex-1 h-px bg-gymBorder/60"></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; padding:0 2px;">
+            <span style="font-size:12px; font-weight:800; color:var(--text-sub);" class="tabular">${date}</span>
+            <span style="font-size:11px; color:var(--text-muted);">${formatDateKorean(date)}</span>
+            <div style="flex:1; height:1px; background:var(--border);"></div>
           </div>
-          <div class="space-y-2">${list.map(renderRecordCardHtml).join('')}</div>
-        </div>
-      `).join('');
+          ${list.map(renderRecordCardHtml).join('')}
+        </div>`).join('');
     }
 
     function renderHistoryChart(exFilter, filtered) {
@@ -1354,49 +2600,47 @@
         const wRecs = filtered.filter(r => r.type === 'weight');
         if (wRecs.length > 0) {
           const byDate = {};
-          wRecs.forEach(r => {
-            byDate[r.date] = Math.max(byDate[r.date] || 0, Number(r.weight));
-          });
-          const points = Object.entries(byDate).sort((a, b) => a[0].localeCompare(b[0])).slice(-10);
-          const maxKg = Math.max(...points.map(p => p[1]));
-          const minKg = Math.min(...points.map(p => p[1]));
+          wRecs.forEach(r => { byDate[r.date] = Math.max(byDate[r.date] || 0, Number(r.weight)); });
+          const pts = Object.entries(byDate).sort((a, b) => a[0].localeCompare(b[0])).slice(-10);
+          const maxKg = Math.max(...pts.map(p => p[1]));
+          const minKg = Math.min(...pts.map(p => p[1]));
 
-          const svgW = 360, svgH = 130, padX = 28, padY = 22;
+          const svgW = 360, svgH = 135, padX = 28, padY = 24;
           const range = Math.max(maxKg - minKg, 5);
-          const coords = points.map((p, i) => {
-            const x = points.length === 1 ? svgW / 2 : padX + (i / (points.length - 1)) * (svgW - padX * 2);
+          const coords = pts.map((p, i) => {
+            const x = pts.length === 1 ? svgW / 2 : padX + (i / (pts.length - 1)) * (svgW - padX * 2);
             const y = svgH - padY - ((p[1] - minKg) / range) * (svgH - padY * 2);
             return { x, y, date: p[0].slice(5), val: p[1] };
           });
 
-          const polyPts = coords.map(c => `${c.x},${c.y}`).join(' ');
-          const dotsSvg = coords.map(c => `
-            <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#a3e635" stroke="#0b0e14" stroke-width="2" />
-            <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" fill="#f3f4f6" font-size="9" font-weight="700">${c.val}</text>
-            <text x="${c.x}" y="${svgH - 4}" text-anchor="middle" fill="#6b7280" font-size="8">${c.date}</text>
+          const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+          const dots = coords.map(c => `
+            <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#C6FF00" stroke="#0B0E14" stroke-width="2" />
+            <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" fill="#F4F7FB" font-size="10" font-weight="800">${c.val}kg</text>
+            <text x="${c.x}" y="${svgH - 4}" text-anchor="middle" fill="#64748B" font-size="9">${c.date}</text>
           `).join('');
 
           box.innerHTML = `
-            <div class="flex items-center justify-between">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
               <div>
-                <p class="text-[11px] font-semibold text-gray-400">중량(kg) 추이 · 총 ${wRecs.length}회</p>
-                <h3 class="text-sm font-extrabold text-white">${escapeHtml(exFilter)}</h3>
+                <div style="font-size:11px; color:var(--text-sub);">중량(kg) 추이 · 총 ${wRecs.length}회</div>
+                <div style="font-size:15px; font-weight:900; margin-top:2px;">${escapeHtml(exFilter)}</div>
               </div>
-              <div class="px-3 py-1.5 rounded-xl bg-limeAccent/15 border border-limeAccent/30 text-right tabular-nums">
-                <span class="block text-[10px] font-bold text-limeAccent">최고 중량 PR</span>
-                <span class="text-base font-extrabold text-white">${maxKg}kg</span>
+              <div style="background:var(--lime-dim); border:1px solid var(--lime-border); padding:6px 12px; border-radius:12px; text-align:right;" class="tabular">
+                <div style="font-size:10px; font-weight:800; color:var(--lime);">최고 중량 PR</div>
+                <div style="font-size:16px; font-weight:900;">${maxKg}kg</div>
               </div>
             </div>
-            <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-32 overflow-visible">
-              ${coords.length > 1 ? `<polyline fill="none" stroke="#a3e635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}" />` : ''}
-              ${dotsSvg}
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:135px; overflow:visible;">
+              ${coords.length > 1 ? `<polyline fill="none" stroke="#C6FF00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` : ''}
+              ${dots}
             </svg>`;
           box.classList.remove('hidden');
           return;
         }
       }
 
-      // Cardio Distance Bar Chart + Monthly Totals
+      // Cardio Bar Chart + Monthly Totals
       if (historyFilter === 'cardio') {
         const cRecs = filtered.filter(r => r.type === 'cardio');
         const thisMonth = getTodayStr().slice(0, 7);
@@ -1407,33 +2651,31 @@
         const recent = [...cRecs].sort((a, b) => a.date.localeCompare(b.date)).slice(-8);
         const maxDist = Math.max(...recent.map(r => Number(r.distance) || 0), 1);
 
-        const barsHtml = recent.length > 0 ? recent.map(r => {
-          const pct = Math.max(10, Math.round((Number(r.distance) / maxDist) * 100));
+        const svgW = 360, svgH = 120, barW = 24;
+        const barsSvg = recent.length > 0 ? recent.map((r, i) => {
+          const step = svgW / recent.length;
+          const x = i * step + (step - barW) / 2;
+          const h = Math.max(8, (Number(r.distance) / maxDist) * 76);
+          const y = 96 - h;
           return `
-            <div class="flex-1 flex flex-col items-center gap-1">
-              <span class="text-[9px] font-bold text-cyanAccent tabular-nums">${Number(r.distance).toFixed(1)}</span>
-              <div class="w-full max-w-[26px] h-20 bg-gymBg rounded-lg flex items-end overflow-hidden p-0.5">
-                <div class="w-full bg-cyanAccent rounded-md transition-all" style="height:${pct}%"></div>
-              </div>
-              <span class="text-[9px] text-gray-500 tabular-nums">${r.date.slice(5)}</span>
-            </div>`;
-        }).join('') : `<p class="text-xs text-gray-500 text-center w-full py-6">유산소 기록이 없습니다.</p>`;
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="#00E5FF" />
+            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="#00E5FF" font-size="9" font-weight="800">${Number(r.distance).toFixed(1)}</text>
+            <text x="${x + barW / 2}" y="114" text-anchor="middle" fill="#64748B" font-size="9">${r.date.slice(5)}</text>`;
+        }).join('') : `<text x="180" y="65" text-anchor="middle" fill="#64748B" font-size="12">유산소 기록이 없습니다.</text>`;
 
         box.innerHTML = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-gymBg rounded-xl p-3 border border-gymBorder">
-              <span class="text-[10px] text-gray-400">이번 달 누적 거리</span>
-              <p class="text-lg font-extrabold text-cyanAccent tabular-nums mt-0.5">${monthDist.toFixed(2)} km</p>
+          <div class="grid-2">
+            <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:11px;">
+              <div style="font-size:10px; color:var(--text-sub);">이번 달 누적 거리</div>
+              <div style="font-size:18px; font-weight:900; color:var(--cyan); margin-top:3px;" class="tabular">${monthDist.toFixed(2)} km</div>
             </div>
-            <div class="bg-gymBg rounded-xl p-3 border border-gymBorder">
-              <span class="text-[10px] text-gray-400">이번 달 누적 시간</span>
-              <p class="text-lg font-extrabold text-white tabular-nums mt-0.5">${Math.round(monthMin)} 분</p>
+            <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:11px;">
+              <div style="font-size:10px; color:var(--text-sub);">이번 달 누적 시간</div>
+              <div style="font-size:18px; font-weight:900; margin-top:3px;" class="tabular">${Math.round(monthMin)} 분</div>
             </div>
           </div>
-          <div class="pt-1">
-            <p class="text-[11px] font-semibold text-gray-400 mb-2">최근 유산소 거리 추이 (km)</p>
-            <div class="flex items-end justify-between gap-1.5">${barsHtml}</div>
-          </div>`;
+          <div style="font-size:11px; color:var(--text-sub);">최근 유산소 거리 추이 (km)</div>
+          <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:120px;">${barsSvg}</svg>`;
         box.classList.remove('hidden');
         return;
       }
@@ -1442,23 +2684,25 @@
     }
 
     // =========================================================
-    // 7. TAB 3: STATS & DATA MANAGEMENT
+    // 10. TAB 3: STATS, SAMPLE DATA & JSON BACKUP
     // =========================================================
     function renderStats() {
       const uniqueDays = new Set(records.map(r => r.date)).size;
       const thisMonth = getTodayStr().slice(0, 7);
       const monthSessions = new Set(records.filter(r => r.date.startsWith(thisMonth)).map(r => r.date)).size;
-      const totalWeightCount = records.filter(r => r.type === 'weight').length;
-      const totalCardioKm = records
-        .filter(r => r.type === 'cardio')
-        .reduce((sum, r) => sum + (Number(r.distance) || 0), 0);
+      const monthCardioKm = records
+        .filter(r => r.type === 'cardio' && r.date.startsWith(thisMonth))
+        .reduce((s, r) => s + (Number(r.distance) || 0), 0);
+      const totalVolume = records
+        .filter(r => r.type === 'weight')
+        .reduce((s, r) => s + ((Number(r.weight) || 0) * (Number(r.sets) || 0) * (Number(r.reps) || 0)), 0);
 
       document.getElementById('statTotalDays').textContent = uniqueDays;
       document.getElementById('statMonthSessions').textContent = monthSessions;
-      document.getElementById('statTotalWeight').textContent = totalWeightCount;
-      document.getElementById('statTotalCardioKm').textContent = totalCardioKm.toFixed(1);
+      document.getElementById('statMonthCardioKm').textContent = monthCardioKm.toFixed(1);
+      document.getElementById('statTotalVolume').textContent = Math.round(totalVolume).toLocaleString();
 
-      // PR Leaderboard
+      // PR Ranking
       const prMap = {};
       records.filter(r => r.type === 'weight').forEach(r => {
         const w = Number(r.weight) || 0;
@@ -1466,68 +2710,24 @@
           prMap[r.exercise] = { exercise: r.exercise, weight: w, date: r.date };
         }
       });
-      const prArr = Object.values(prMap).sort((a, b) => b.weight - a.weight).slice(0, 5);
-      const prListEl = document.getElementById('statPrList');
+      const prArr = Object.values(prMap).sort((a, b) => b.weight - a.weight).slice(0, 8);
+      const prEl = document.getElementById('statPrList');
 
       if (prArr.length === 0) {
-        prListEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">웨이트 기록을 추가하면 PR 랭킹이 표시됩니다.</p>`;
+        prEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:16px;">웨이트 기록을 추가하면 PR 랭킹이 표시됩니다.</div>`;
       } else {
-        prListEl.innerHTML = prArr.map((item, idx) => `
-          <div class="flex items-center justify-between bg-gymBg rounded-xl px-3.5 py-2.5 border border-gymBorder/70">
-            <div class="flex items-center gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-limeAccent/15 text-limeAccent text-[11px] font-extrabold flex items-center justify-center tabular-nums">${idx + 1}</span>
+        prEl.innerHTML = prArr.map((item, idx) => `
+          <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:10px 13px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="width:22px; height:22px; border-radius:50%; background:var(--lime-dim); color:var(--lime); font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;" class="tabular">${idx + 1}</span>
               <div>
-                <p class="text-xs font-bold text-white">${escapeHtml(item.exercise)}</p>
-                <p class="text-[10px] text-gray-500 tabular-nums">${item.date}</p>
+                <div style="font-size:13px; font-weight:700;">${escapeHtml(item.exercise)}</div>
+                <div style="font-size:10px; color:var(--text-muted);" class="tabular">${item.date}</div>
               </div>
             </div>
-            <span class="text-sm font-extrabold text-limeAccent tabular-nums">${item.weight}kg</span>
+            <span style="font-size:14px; font-weight:900; color:var(--lime);" class="tabular">${item.weight}kg</span>
           </div>`).join('');
       }
-    }
-
-    function exportJson() {
-      const dataStr = JSON.stringify(records, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `iron-pace-backup-${getTodayStr()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('백업 파일(JSON)이 다운로드되었습니다!');
-    }
-
-    function handleImportFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Invalid format');
-          openConfirmModal(
-            '백업 데이터 불러오기',
-            `${parsed.length}개의 기록으로 현재 데이터를 덮어씌울까요?`,
-            () => {
-              records = parsed;
-              saveRecords();
-              renderQuickChips();
-              renderTodayList();
-              renderStats();
-              updateEmptyBanner();
-              showToast(`${records.length}개의 기록을 복원했습니다!`);
-            },
-            '불러오기'
-          );
-        } catch (err) {
-          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
     }
 
     function loadSampleData() {
@@ -1539,66 +2739,99 @@
       };
 
       const samples = [
-        { id: 's1', type: 'weight', date: offsetDate(10), exercise: '벤치프레스', weight: 60, sets: 4, reps: 10, memo: '워밍업 후 깔끔하게 성공', createdAt: Date.now() - 100000 },
-        { id: 's2', type: 'weight', date: offsetDate(7), exercise: '벤치프레스', weight: 65, sets: 4, reps: 8, memo: '중량 업! 마지막 세트 집중', createdAt: Date.now() - 90000 },
-        { id: 's3', type: 'weight', date: offsetDate(3), exercise: '벤치프레스', weight: 70, sets: 4, reps: 8, memo: 'PR 갱신 🔥', createdAt: Date.now() - 80000 },
-        { id: 's4', type: 'weight', date: offsetDate(5), exercise: '랫풀다운', weight: 50, sets: 4, reps: 12, memo: '등 하부 자극 집중', createdAt: Date.now() - 70000 },
-        { id: 's5', type: 'weight', date: offsetDate(1), exercise: '스쿼트', weight: 80, sets: 4, reps: 10, memo: '하체 펌핑 굿', createdAt: Date.now() - 60000 },
-        { id: 's6', type: 'cardio', date: offsetDate(6), exercise: '트레드밀 러닝', durationMin: 30, distance: 4.5, memo: '가볍게 조깅', createdAt: Date.now() - 50000 },
-        { id: 's7', type: 'cardio', date: offsetDate(3), exercise: '트레드밀 러닝', durationMin: 29, distance: 5.0, memo: '페이스 끌어올림', createdAt: Date.now() - 40000 },
-        { id: 's8', type: 'cardio', date: offsetDate(0), exercise: '야외 러닝', durationMin: 26, distance: 5.2, memo: '날씨 좋아서 5km 돌파', createdAt: Date.now() - 30000 }
+        { id: 's1', type: 'weight', date: offsetDate(9), exercise: '인클라인 덤벨 프레스', weight: 20, sets: 4, reps: 12, createdAt: Date.now() - 90000 },
+        { id: 's2', type: 'weight', date: offsetDate(5), exercise: '인클라인 덤벨 프레스', weight: 22.5, sets: 4, reps: 10, createdAt: Date.now() - 80000 },
+        { id: 's3', type: 'weight', date: offsetDate(1), exercise: '인클라인 덤벨 프레스', weight: 25, sets: 4, reps: 10, createdAt: Date.now() - 70000 },
+        { id: 's4', type: 'weight', date: offsetDate(4), exercise: '렛풀다운', weight: 50, sets: 4, reps: 12, createdAt: Date.now() - 60000 },
+        { id: 's5', type: 'weight', date: offsetDate(2), exercise: '스미스 스쿼트', weight: 70, sets: 4, reps: 10, createdAt: Date.now() - 50000 },
+        { id: 's6', type: 'weight', date: offsetDate(2), exercise: '덤벨 숄더 프레스', weight: 16, sets: 4, reps: 12, createdAt: Date.now() - 45000 },
+        { id: 's7', type: 'cardio', date: offsetDate(3), exercise: '런닝머신', durationMin: 30, distance: 4.8, createdAt: Date.now() - 40000 },
+        { id: 's8', type: 'cardio', date: offsetDate(0), exercise: '야외 러닝', durationMin: 28, distance: 5.1, createdAt: Date.now() - 30000 }
       ];
 
       records = [...samples, ...records];
       saveRecords();
-      renderQuickChips();
+      renderWeightQuickChips();
       renderTodayList();
       if (currentTab === 'stats') renderStats();
       updateEmptyBanner();
-      showToast('✨ 예시 데이터가 채워졌습니다!');
+      showToast('✨ 내 루틴 예시 데이터가 채워졌습니다!');
     }
 
-    function openResetModalStep1() {
-      openConfirmModal(
-        '전체 데이터 초기화 (1/2)',
-        '저장된 모든 웨이트·유산소 기록이 영구 삭제됩니다. 계속할까요?',
-        () => {
-          setTimeout(() => {
-            openConfirmModal(
-              '정말 초기화할까요? (2/2)',
-              '삭제 후에는 되돌릴 수 없습니다. 백업이 필요하다면 취소를 눌러 JSON으로 먼저 내보내세요.',
-              () => {
-                records = [];
-                saveRecords();
-                cancelEdit();
-                renderQuickChips();
-                renderTodayList();
-                renderStats();
-                updateEmptyBanner();
-                showToast('모든 기록이 초기화되었습니다.');
-              },
-              '영구 삭제'
-            );
-          }, 150);
-        },
-        '계속'
-      );
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `iron-pace-backup-${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('백업 파일(JSON) 다운로드 완료!');
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid');
+          openConfirmModal('데이터 복원', `${parsed.length}개의 기록으로 현재 데이터를 덮어씌울까요?`, () => {
+            records = parsed;
+            saveRecords();
+            renderWeightQuickChips();
+            renderTodayList();
+            renderStats();
+            updateEmptyBanner();
+            showToast(`${records.length}개 기록을 복원했습니다!`);
+          }, '복원');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function openClearAllModal() {
+      openConfirmModal('전체 데이터 초기화', '저장된 모든 운동 기록이 영구 삭제됩니다. 계속할까요?', () => {
+        records = [];
+        saveRecords();
+        renderWeightQuickChips();
+        renderTodayList();
+        renderStats();
+        updateEmptyBanner();
+        showToast('모든 운동 기록이 초기화되었습니다.');
+      }, '영구 삭제');
     }
 
     // =========================================================
-    // 8. APP INITIALIZATION
+    // 11. INITIALIZATION
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
       initPwaAssets();
-      loadRecords();
+      loadData();
+      detectTodayRoutine();
 
       const todayStr = getTodayStr();
       document.getElementById('logDate').value = todayStr;
       document.getElementById('headerDateBadge').textContent = formatDateKorean(todayStr);
 
-      renderQuickChips();
+      renderRoutineTabs();
+      renderWeightQuickChips();
+      renderCardioQuickChips();
+
+      // Auto-select first exercise of today's routine
+      const defaultEx = routines[selectedRoutineKey]?.exercises?.[0] || '인클라인 덤벨 프레스';
+      document.getElementById('weightExerciseInput').value = defaultEx;
+      onWeightExerciseChange();
+
       updateWeightVolume();
       updateCardioMetrics();
+      renderSetProgress();
       renderTodayList();
       updateEmptyBanner();
     });
