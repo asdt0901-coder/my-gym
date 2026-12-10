@@ -55,14 +55,28 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       width: 100%;
+      height: auto;
       min-height: 100%;
+      overflow-y: auto;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--bg-outer);
+    }
+
+    body {
+      width: 100%;
+      margin: 0;
+      height: auto;
+      min-height: 100dvh;
+      overflow-y: visible;
+      overflow-x: clip;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       background-color: var(--bg-outer);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
-      overscroll-behavior-y: none;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -93,6 +107,7 @@
 
     .hidden {
       display: none !important;
+      pointer-events: none !important;
     }
 
     /* =========================================================
@@ -101,12 +116,14 @@
     .app-shell {
       width: 100%;
       max-width: 480px;
-      min-height: 100vh;
+      height: auto;
+      min-height: 100dvh;
       margin: 0 auto;
       background-color: var(--bg-app);
       position: relative;
       display: flex;
       flex-direction: column;
+      overflow: visible;
       border-left: 1px solid rgba(35, 43, 58, 0.45);
       border-right: 1px solid rgba(35, 43, 58, 0.45);
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
@@ -171,7 +188,7 @@
     /* Main Content */
     .app-main {
       flex: 1;
-      padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+      padding: 16px 16px calc(130px + env(safe-area-inset-bottom, 24px));
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -894,8 +911,9 @@
     .modal-box {
       width: 100%;
       max-width: 390px;
-      max-height: 86vh;
+      max-height: 85dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--bg-card);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-xl);
