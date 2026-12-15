@@ -371,6 +371,31 @@
       gap: 4px;
     }
 
+    .notif-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .notif-pill.granted {
+      background: var(--lime-dim);
+      border-color: var(--lime-border);
+      color: var(--lime);
+    }
+
+    .notif-pill.denied {
+      background: var(--red-dim);
+      border-color: rgba(255, 59, 92, 0.4);
+      color: var(--red);
+    }
+
     /* =========================================================
        4. INPUTS, STEPPERS & PREV BANNER
     ========================================================= */
@@ -1006,11 +1031,14 @@
 
           <!-- LIVE SET TRACKER & TIMERS -->
           <div class="set-timer-panel">
-            <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
               <div style="font-size:14px; font-weight:800;" class="tabular">
                 진행 현황: <span id="completedSetsText" style="color:var(--lime);">0</span> / <span id="targetSetsText">4</span> 세트
               </div>
-              <button type="button" data-action="reset-sets" class="btn-mini">↺ 세트 초기화</button>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" id="btnNotifPerm" data-action="request-notif" class="notif-pill">🔔 알림 권한</button>
+                <button type="button" data-action="reset-sets" class="btn-mini">↺ 초기화</button>
+              </div>
             </div>
 
             <div id="setProgressDots" class="set-dots"></div>
@@ -1024,7 +1052,7 @@
                 🔥 운동 간 휴식 (3분)
               </button>
               <button type="button" data-action="test-alarm" class="btn-mini" style="padding:12px; font-size:12px; color:var(--text-main);">
-                🔊 알람 테스트
+                🔊 알람 테스트 (2초 후)
               </button>
             </div>
 
@@ -1188,6 +1216,17 @@
             🗑️ 전체 데이터 초기화
           </button>
         </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <span style="font-size:14px; font-weight:800;">📱 PWA 홈 화면 앱 설치 파일</span>
+          <p style="font-size:11px; color:var(--text-sub); line-height:1.45;">
+            깃허브/네틀리파이 배포 시 같은 폴더에 넣으면 주소창 없는 전체화면 앱으로 설치됩니다.
+          </p>
+          <div class="grid-2">
+            <button type="button" data-action="download-manifest" class="btn-mini" style="padding:11px; color:var(--text-main);">📄 manifest.json</button>
+            <button type="button" data-action="download-icon" class="btn-mini" style="padding:11px; color:var(--text-main);">🖼️ icon-512.png</button>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -1257,9 +1296,6 @@
         </button>
       </div>
     </div>
-
-    <!-- HTML5 Audio Element for Looping Alarm & OS Audio Focus -->
-    <audio id="alarmAudio" loop playsinline preload="auto"></audio>
 
     <!-- =========================================================
          MODAL 3: 루틴 편집 (ROUTINE EDITOR MODAL)
@@ -1334,6 +1370,8 @@
       const STORAGE_KEY = 'iron_pace_workouts_v1';
       const LEGACY_KEYS = ['iron_pace_records_v1', 'ironPaceWorkouts'];
       const ROUTINE_STORAGE_KEY = 'iron_pace_routines_v1';
+      const TIMER_STORAGE_KEY = 'iron_pace_timer_v2';
+      const SESSION_STORAGE_KEY = 'iron_pace_session_v2';
 
       // ── Default Routines & Exercises ──
       const DEFAULT_ROUTINES = {
@@ -1386,21 +1424,26 @@
       let historyFilter = 'all';
 
       let completedSets = 0;
-      let timerInterval = null;
-      let timerEndTime = 0;
-      let timerRemainingSec = 60;
-      let timerTotalSec = 60;
-      let timerPaused = false;
-      let timerMuted = false;
-      let timerMode = 'set'; // 'set' | 'exercise'
 
+      // ── Persistent Timer & Background Worker State ──
+      let timerStatus = 'idle'; // 'idle' | 'running' | 'paused' | 'alarming'
+      let timerMode = 'set';    // 'set' | 'exercise'
+      let timerTotalSec = 60;
+      let timerRemainingSec = 60;
+      let timerEndTime = 0;
+      let timerMuted = false;
+
+      let tickerWorker = null;
+      let fallbackTimerInterval = null;
+
+      // ── Audio & Notification State (Strict Audio Focus Lifecycle) ──
       let alarmWavUrl = '';
-      let silentWavUrl = '';
-      let alarmAudioUnlocked = false;
+      let alarmAudio = null; // Freshly primed per timer start, completely torn down on dismiss
       let alarmVibrateInterval = null;
       let alarmFallbackInterval = null;
+      let fallbackAudioCtx = null;
+      let activeNotification = null;
       let wakeLockSentinel = null;
-      let audioCtx = null;
 
       let lastWeightPrev = null;
       let lastCardioPrev = null;
@@ -1458,7 +1501,7 @@
       }
 
       // =========================================================
-      // SAFE STORAGE & MIGRATION
+      // SAFE STORAGE, SESSION & TIMER PERSISTENCE (FIX 1)
       // =========================================================
       function sanitizeRecord(r) {
         if (!r || typeof r !== 'object') return null;
@@ -1546,8 +1589,194 @@
         } catch (e) {}
       }
 
+      function persistSessionState() {
+        try {
+          const session = {
+            activeTab: currentTab,
+            mode: currentLogMode,
+            selectedDay: selectedRoutineKey,
+            exerciseName: ($('weightExerciseInput') && $('weightExerciseInput').value) || '',
+            weight: ($('weightKg') && $('weightKg').value) || '20',
+            reps: ($('weightReps') && $('weightReps').value) || '12',
+            targetSets: ($('weightSets') && $('weightSets').value) || '4',
+            completedSets: completedSets,
+            savedAt: Date.now()
+          };
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+        } catch (e) {}
+      }
+
+      function restoreSessionState() {
+        try {
+          const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+          if (!raw) return false;
+          const s = JSON.parse(raw);
+          if (!s || typeof s !== 'object') return false;
+
+          if (s.selectedDay && (s.selectedDay === 'all' || routines[s.selectedDay])) {
+            selectedRoutineKey = s.selectedDay;
+          }
+          if (s.mode === 'cardio' || s.mode === 'weight') {
+            currentLogMode = s.mode;
+          }
+          if (typeof s.exerciseName === 'string' && s.exerciseName.trim() && $('weightExerciseInput')) {
+            $('weightExerciseInput').value = s.exerciseName;
+          }
+          if (s.weight !== undefined && $('weightKg')) $('weightKg').value = s.weight;
+          if (s.reps !== undefined && $('weightReps')) $('weightReps').value = s.reps;
+          if (s.targetSets !== undefined && $('weightSets')) $('weightSets').value = s.targetSets;
+          if (typeof s.completedSets === 'number' && !isNaN(s.completedSets)) {
+            completedSets = Math.max(0, s.completedSets);
+          }
+          if (s.activeTab === 'log' || s.activeTab === 'history' || s.activeTab === 'stats') {
+            currentTab = s.activeTab;
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function persistTimerState() {
+        try {
+          const payload = {
+            status: timerStatus,
+            mode: timerMode,
+            totalSec: timerTotalSec,
+            remainingSec: timerRemainingSec,
+            endTime: timerEndTime,
+            exerciseName: ($('weightExerciseInput') && $('weightExerciseInput').value.trim()) || ''
+          };
+          localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function reconcilePersistedTimer() {
+        try {
+          const raw = localStorage.getItem(TIMER_STORAGE_KEY);
+          if (!raw) return;
+          const t = JSON.parse(raw);
+          if (!t || !t.status || t.status === 'idle') return;
+
+          timerMode = t.mode === 'exercise' ? 'exercise' : 'set';
+          timerTotalSec = Math.max(1, Number(t.totalSec) || (timerMode === 'exercise' ? 180 : 60));
+
+          if (t.status === 'alarming') {
+            timerStatus = 'alarming';
+            timerRemainingSec = 0;
+            stopTicker();
+            if ($('restTimerBox')) $('restTimerBox').classList.add('hidden');
+            startContinuousAlarm(timerMode);
+            return;
+          }
+
+          if (t.status === 'paused') {
+            timerStatus = 'paused';
+            timerRemainingSec = Math.max(1, Number(t.remainingSec) || 1);
+            timerEndTime = 0;
+            stopTicker();
+            showTimerBoxUI(true);
+            updateTimerDisplay();
+            return;
+          }
+
+          if (t.status === 'running') {
+            const now = Date.now();
+            const end = Number(t.endTime) || 0;
+            if (end <= now) {
+              timerStatus = 'alarming';
+              timerRemainingSec = 0;
+              timerEndTime = end;
+              persistTimerState();
+              stopTicker();
+              if ($('restTimerBox')) $('restTimerBox').classList.add('hidden');
+              startContinuousAlarm(timerMode);
+            } else {
+              timerStatus = 'running';
+              timerEndTime = end;
+              timerRemainingSec = Math.ceil((end - now) / 1000);
+              showTimerBoxUI(false);
+              updateTimerDisplay();
+              startTicker();
+              if (!document.hidden) requestWakeLock();
+            }
+          }
+        } catch (e) {}
+      }
+
       // =========================================================
-      // AUDIO, CONTINUOUS ALARM & WAKE LOCK (100% TRY/CATCH)
+      // INLINE BLOB WEB WORKER TICKER (FIX 2 - ANTI-THROTTLING)
+      // =========================================================
+      function initTickerWorker() {
+        try {
+          if (typeof Worker === 'undefined' || typeof Blob === 'undefined') return;
+          const workerCode = `
+            let id = null;
+            self.onmessage = function(e) {
+              if (e.data === 'start') {
+                if (id) clearInterval(id);
+                id = setInterval(function() { self.postMessage('tick'); }, 250);
+              } else if (e.data === 'stop') {
+                if (id) { clearInterval(id); id = null; }
+              }
+            };
+          `;
+          const blob = new Blob([workerCode], { type: 'application/javascript' });
+          tickerWorker = new Worker(URL.createObjectURL(blob));
+          tickerWorker.onmessage = function () {
+            onTimerTick();
+          };
+          tickerWorker.onerror = function () {
+            tickerWorker = null;
+          };
+        } catch (e) {
+          tickerWorker = null;
+        }
+      }
+
+      function startTicker() {
+        stopTicker();
+        if (tickerWorker) {
+          try {
+            tickerWorker.postMessage('start');
+            return;
+          } catch (e) {}
+        }
+        fallbackTimerInterval = setInterval(onTimerTick, 250);
+      }
+
+      function stopTicker() {
+        if (tickerWorker) {
+          try { tickerWorker.postMessage('stop'); } catch (e) {}
+        }
+        if (fallbackTimerInterval) {
+          clearInterval(fallbackTimerInterval);
+          fallbackTimerInterval = null;
+        }
+      }
+
+      function onTimerTick() {
+        if (timerStatus !== 'running') return;
+        const diffMs = timerEndTime - Date.now();
+        if (diffMs <= 0) {
+          timerRemainingSec = 0;
+          timerStatus = 'alarming';
+          persistTimerState();
+          updateTimerDisplay();
+          stopTicker();
+          if ($('restTimerBox')) $('restTimerBox').classList.add('hidden');
+          startContinuousAlarm(timerMode);
+        } else {
+          const nextSec = Math.ceil(diffMs / 1000);
+          if (nextSec !== timerRemainingSec) {
+            timerRemainingSec = nextSec;
+            updateTimerDisplay();
+          }
+        }
+      }
+
+      // =========================================================
+      // AUDIO WAV GENERATOR, FRESH MUTED PRIME & FOCUS RELEASE (FIX 2 & 3)
       // =========================================================
       function writeWavString(view, offset, str) {
         for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
@@ -1586,15 +1815,14 @@
       function initAlarmAudioAssets() {
         try {
           const sampleRate = 22050;
-          silentWavUrl = encodeMonoPcmWav(new Float32Array(Math.floor(sampleRate * 0.1)), sampleRate);
-
-          const duration = 1.4;
+          const duration = 1.35;
           const totalSamples = Math.floor(sampleRate * duration);
           const samples = new Float32Array(totalSamples);
+          // Crisp loud gym timer multi-beep at 920Hz / 1380Hz
           const beeps = [
-            { start: 0.00, end: 0.18, f1: 880, f2: 1174.66 },
-            { start: 0.24, end: 0.42, f1: 1174.66, f2: 1567.98 },
-            { start: 0.48, end: 0.72, f1: 1567.98, f2: 1760 }
+            { start: 0.00, end: 0.16, f1: 920, f2: 1380 },
+            { start: 0.22, end: 0.38, f1: 920, f2: 1380 },
+            { start: 0.44, end: 0.68, f1: 1380, f2: 1840 }
           ];
           for (let i = 0; i < totalSamples; i++) {
             const t = i / sampleRate;
@@ -1604,8 +1832,8 @@
               if (t >= bp.start && t <= bp.end) {
                 const localT = t - bp.start;
                 const len = bp.end - bp.start;
-                const env = Math.min(1, localT / 0.01) * Math.min(1, (len - localT) / 0.015);
-                val = (Math.sin(2 * Math.PI * bp.f1 * t) * 0.55 + Math.sin(2 * Math.PI * bp.f2 * t) * 0.45) * 0.9 * env;
+                const env = Math.min(1, localT / 0.008) * Math.min(1, (len - localT) / 0.012);
+                val = (Math.sin(2 * Math.PI * bp.f1 * t) * 0.55 + Math.sin(2 * Math.PI * bp.f2 * t) * 0.45) * 0.92 * env;
                 break;
               }
             }
@@ -1615,79 +1843,86 @@
         } catch (e) {}
       }
 
-      function ensureAudioCtx() {
+      function teardownAlarmAudio() {
         try {
-          if (!audioCtx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) audioCtx = new AC();
+          if (alarmAudio) {
+            alarmAudio.pause();
+            alarmAudio.currentTime = 0;
+            alarmAudio.removeAttribute('src');
+            alarmAudio.load();
+            alarmAudio = null;
           }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-          }
-        } catch (e) {}
+        } catch (e) {
+          alarmAudio = null;
+        }
       }
 
-      function unlockAlarmAudio() {
+      // Freshly primes a dedicated HTMLAudioElement with muted=true on EVERY timer start
+      // so autoplay permission is blessed for 1st, 2nd, 3rd, 4th sets & 3-min rest
+      // WITHOUT claiming OS Audio Focus or ducking background music during countdown!
+      function primeAlarmAudioForGesture() {
         try {
-          ensureAudioCtx();
-          const audio = $('alarmAudio');
-          if (!audio || alarmAudioUnlocked || !silentWavUrl) return;
-          audio.src = silentWavUrl;
-          audio.loop = false;
-          audio.volume = 0.01;
-          const p = audio.play();
+          if (!alarmWavUrl) return;
+          teardownAlarmAudio();
+          const a = new Audio(alarmWavUrl);
+          a.loop = true;
+          a.preload = 'auto';
+          a.muted = true;
+          a.volume = 1.0;
+          alarmAudio = a;
+          const p = a.play();
           if (p && typeof p.then === 'function') {
             p.then(() => {
               try {
-                audio.pause();
-                audio.currentTime = 0;
-                alarmAudioUnlocked = true;
+                if (timerStatus !== 'alarming' && alarmAudio === a) {
+                  a.pause();
+                  a.currentTime = 0;
+                  a.muted = false;
+                }
               } catch (e) {}
             }).catch(() => {});
           }
         } catch (e) {}
       }
 
-      function playFallbackBeep() {
+      function playFallbackWebAudioBeep() {
         if (timerMuted) return;
         try {
-          ensureAudioCtx();
-          if (!audioCtx) return;
-          const now = audioCtx.currentTime;
-          [880, 1175, 1568].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!fallbackAudioCtx || fallbackAudioCtx.state === 'closed') {
+            fallbackAudioCtx = new AC();
+          }
+          if (fallbackAudioCtx.state === 'suspended') {
+            fallbackAudioCtx.resume().catch(() => {});
+          }
+          const now = fallbackAudioCtx.currentTime;
+          [920, 1380, 1840].forEach((freq, idx) => {
+            const osc = fallbackAudioCtx.createOscillator();
+            const gain = fallbackAudioCtx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.22);
-            gain.gain.setValueAtTime(0.35, now + idx * 0.22);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.18);
+            osc.frequency.setValueAtTime(freq, now + idx * 0.2);
+            gain.gain.setValueAtTime(0.35, now + idx * 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.2 + 0.16);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.22);
-            osc.stop(now + idx * 0.22 + 0.19);
+            gain.connect(fallbackAudioCtx.destination);
+            osc.start(now + idx * 0.2);
+            osc.stop(now + idx * 0.2 + 0.17);
           });
         } catch (e) {}
       }
 
-      function playCompleteChord() {
-        if (timerMuted) return;
+      function closeFallbackAudioCtx() {
         try {
-          ensureAudioCtx();
-          if (!audioCtx) return;
-          const now = audioCtx.currentTime;
-          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-            gain.gain.setValueAtTime(0.22, now + idx * 0.09);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.09);
-            osc.stop(now + idx * 0.09 + 0.36);
-          });
-        } catch (e) {}
+          if (fallbackAudioCtx) {
+            if (typeof fallbackAudioCtx.close === 'function') {
+              fallbackAudioCtx.close().catch(() => {});
+            }
+            fallbackAudioCtx = null;
+          }
+        } catch (e) {
+          fallbackAudioCtx = null;
+        }
       }
 
       function triggerVibrate(pattern) {
@@ -1720,6 +1955,80 @@
         } catch (e) {}
       }
 
+      // =========================================================
+      // SYSTEM NOTIFICATION API (FIX 4)
+      // =========================================================
+      function updateNotifButtonUI() {
+        const btn = $('btnNotifPerm');
+        if (!btn) return;
+        try {
+          if (typeof Notification === 'undefined') {
+            btn.textContent = '🔕 알림 미지원';
+            btn.className = 'notif-pill';
+            return;
+          }
+          if (Notification.permission === 'granted') {
+            btn.textContent = '🔔 백그라운드 알림 ON';
+            btn.className = 'notif-pill granted';
+          } else if (Notification.permission === 'denied') {
+            btn.textContent = '🔕 알림 차단됨';
+            btn.className = 'notif-pill denied';
+          } else {
+            btn.textContent = '🔔 백그라운드 알림 허용';
+            btn.className = 'notif-pill';
+          }
+        } catch (e) {}
+      }
+
+      function requestNotificationPermission() {
+        try {
+          if (typeof Notification === 'undefined') {
+            showToast('이 브라우저는 시스템 알림을 지원하지 않습니다.', 'error');
+            return;
+          }
+          if (Notification.permission === 'granted') {
+            showToast('백그라운드 알림 권한이 이미 허용되어 있습니다!');
+            return;
+          }
+          Notification.requestPermission().then(res => {
+            updateNotifButtonUI();
+            if (res === 'granted') {
+              showToast('🔔 백그라운드 알림이 허용되었습니다!');
+            } else {
+              showToast('브라우저 설정에서 알림을 허용해 주세요.', 'error');
+            }
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      function fireSystemNotification(isEx) {
+        try {
+          if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+          if (activeNotification) {
+            try { activeNotification.close(); } catch (e) {}
+            activeNotification = null;
+          }
+          const title = isEx ? '🔥 3분 운동 간 휴식 종료!' : '⏱️ 1분 세트 휴식 종료!';
+          const exName = ($('weightExerciseInput') && $('weightExerciseInput').value.trim()) || '운동';
+          const body = isEx
+            ? `충분히 휴식했습니다! ${exName} 다음 운동을 시작하세요.`
+            : `${exName} 다음 세트를 시작할 시간입니다!`;
+
+          activeNotification = new Notification(title, {
+            body: body,
+            tag: 'iron-pace-alarm',
+            renotify: true,
+            requireInteraction: true,
+            silent: false,
+            vibrate: [400, 150, 400, 150, 600]
+          });
+          activeNotification.onclick = function () {
+            try { window.focus(); } catch (e) {}
+            try { activeNotification.close(); } catch (e) {}
+          };
+        } catch (e) {}
+      }
+
       function startContinuousAlarm(mode) {
         const isEx = mode === 'exercise';
         const titleEl = $('alarmOverlayTitle');
@@ -1736,35 +2045,38 @@
         const overlay = $('alarmOverlayModal');
         if (overlay) overlay.classList.remove('hidden');
 
+        // Fire OS System Notification (works when using other apps or screen locked)
+        fireSystemNotification(isEx);
+
         if (!timerMuted) {
-          let htmlAudioStarted = false;
           try {
-            const audio = $('alarmAudio');
-            if (audio && alarmWavUrl) {
-              audio.src = alarmWavUrl;
-              audio.loop = true;
-              audio.muted = false;
-              audio.volume = 1.0;
-              audio.currentTime = 0;
-              const p = audio.play();
-              htmlAudioStarted = true;
+            if (!alarmAudio && alarmWavUrl) {
+              alarmAudio = new Audio(alarmWavUrl);
+              alarmAudio.loop = true;
+              alarmAudio.preload = 'auto';
+            }
+            if (alarmAudio) {
+              alarmAudio.muted = false;
+              alarmAudio.volume = 1.0;
+              alarmAudio.currentTime = 0;
+              const p = alarmAudio.play();
               if (p && typeof p.catch === 'function') {
                 p.catch(() => {
-                  // Fallback to Web Audio API loop if HTML5 audio blocked
                   if (!alarmFallbackInterval) {
-                    playFallbackBeep();
-                    alarmFallbackInterval = setInterval(playFallbackBeep, 1500);
+                    playFallbackWebAudioBeep();
+                    alarmFallbackInterval = setInterval(playFallbackWebAudioBeep, 1450);
                   }
                 });
               }
             }
-          } catch (e) {}
-
-          if (!htmlAudioStarted && !alarmFallbackInterval) {
-            playFallbackBeep();
-            alarmFallbackInterval = setInterval(playFallbackBeep, 1500);
+          } catch (e) {
+            if (!alarmFallbackInterval) {
+              playFallbackWebAudioBeep();
+              alarmFallbackInterval = setInterval(playFallbackWebAudioBeep, 1450);
+            }
           }
 
+          // Claim Media Session ONLY while actively ringing
           try {
             if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
               navigator.mediaSession.metadata = new MediaMetadata({
@@ -1781,31 +2093,44 @@
         alarmVibrateInterval = setInterval(() => triggerVibrate([500, 200, 500, 200]), 1600);
       }
 
+      // Complete Audio Focus Release so Spotify / YouTube Music / Melon returns to 100% volume!
       function stopContinuousAlarm() {
-        try {
-          const audio = $('alarmAudio');
-          if (audio) {
-            audio.pause();
-            audio.currentTime = 0;
-          }
-        } catch (e) {}
+        // 1. Completely destroy HTMLAudioElement src & load() to force Chromium/Android Audio Focus release
+        teardownAlarmAudio();
 
-        try {
-          if ('mediaSession' in navigator) {
-            navigator.mediaSession.playbackState = 'none';
-          }
-        } catch (e) {}
-
+        // 2. Stop & close any fallback Web AudioContext
         if (alarmFallbackInterval) {
           clearInterval(alarmFallbackInterval);
           alarmFallbackInterval = null;
         }
+        closeFallbackAudioCtx();
+
+        // 3. Clear MediaSession metadata & playbackState
+        try {
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'none';
+            navigator.mediaSession.metadata = null;
+          }
+        } catch (e) {}
+
+        // 4. Stop vibration & close active notification
         if (alarmVibrateInterval) {
           clearInterval(alarmVibrateInterval);
           alarmVibrateInterval = null;
         }
         triggerVibrate(0);
+
+        if (activeNotification) {
+          try { activeNotification.close(); } catch (e) {}
+          activeNotification = null;
+        }
+
+        // 5. Release Wake Lock & clear persisted alarm state
         releaseWakeLock();
+        timerStatus = 'idle';
+        timerEndTime = 0;
+        persistTimerState();
+
         const overlay = $('alarmOverlayModal');
         if (overlay) overlay.classList.add('hidden');
       }
@@ -1840,7 +2165,7 @@
       // =========================================================
       // NAVIGATION & MODE SWITCH
       // =========================================================
-      function switchTab(tab) {
+      function switchTab(tab, skipScroll) {
         currentTab = tab;
         ['log', 'history', 'stats'].forEach(t => {
           const sec = $(`tab-${t}`);
@@ -1851,6 +2176,7 @@
             nav.classList.toggle('cardio-accent', t === 'log' && tab === 'log' && currentLogMode === 'cardio');
           }
         });
+        persistSessionState();
         if (tab === 'log') {
           renderRoutineTabs();
           renderWeightQuickChips();
@@ -1863,7 +2189,9 @@
         } else if (tab === 'stats') {
           renderStats();
         }
-        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        if (!skipScroll) {
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        }
       }
 
       function setLogMode(mode) {
@@ -1890,6 +2218,7 @@
           if (dot) dot.classList.add('cardio');
           if (navLog && currentTab === 'log') navLog.classList.add('cardio-accent');
         }
+        persistSessionState();
       }
 
       // =========================================================
@@ -1968,12 +2297,13 @@
         }).join('');
       }
 
-      function selectWeightExercise(name) {
+      function selectWeightExercise(name, keepTimer) {
         if ($('weightExerciseInput')) $('weightExerciseInput').value = name;
         completedSets = 0;
-        stopRestTimer(true);
+        if (!keepTimer) stopRestTimer(true);
         onWeightExerciseChange();
         renderSetProgress();
+        persistSessionState();
       }
 
       function onWeightExerciseChange() {
@@ -2011,6 +2341,7 @@
         if ($('weightReps')) $('weightReps').value = lastWeightPrev.reps;
         updateWeightVolume();
         renderSetProgress();
+        persistSessionState();
         showToast('직전 웨이트 값을 불러왔습니다!');
       }
 
@@ -2100,7 +2431,6 @@
       }
 
       function handleFinishSet() {
-        unlockAlarmAudio();
         const ex = ($('weightExerciseInput') && $('weightExerciseInput').value.trim()) || '';
         if (!ex) {
           showToast('먼저 운동 종목을 선택하거나 입력해 주세요.', 'error');
@@ -2109,25 +2439,19 @@
         const target = getTargetSets();
         completedSets += 1;
         renderSetProgress();
+        persistSessionState();
 
         if (completedSets < target) {
+          primeAlarmAudioForGesture();
           startRestTimer(60, 'set');
         } else {
           stopRestTimer(true);
-          playCompleteChord();
           triggerVibrate([150, 80, 150, 80, 250]);
           openCompleteModal();
         }
       }
 
-      function startRestTimer(seconds, mode) {
-        stopRestTimer(false);
-        timerMode = mode || 'set';
-        timerTotalSec = seconds;
-        timerRemainingSec = seconds;
-        timerPaused = false;
-        timerEndTime = Date.now() + seconds * 1000;
-
+      function showTimerBoxUI(isPaused) {
         const box = $('restTimerBox');
         const badge = $('timerModeBadge');
         if (box) {
@@ -2143,23 +2467,22 @@
             badge.style.color = 'var(--lime)';
           }
         }
-        if ($('btnPauseResume')) $('btnPauseResume').textContent = '일시정지';
+        if ($('btnPauseResume')) $('btnPauseResume').textContent = isPaused ? '재개' : '일시정지';
+      }
+
+      function startRestTimer(seconds, mode) {
+        stopTicker();
+        timerMode = mode || 'set';
+        timerTotalSec = seconds;
+        timerRemainingSec = seconds;
+        timerStatus = 'running';
+        timerEndTime = Date.now() + seconds * 1000;
+        persistTimerState();
+
+        showTimerBoxUI(false);
         updateTimerDisplay();
         requestWakeLock();
-
-        timerInterval = setInterval(() => {
-          if (timerPaused) return;
-          const diffMs = timerEndTime - Date.now();
-          if (diffMs <= 0) {
-            timerRemainingSec = 0;
-            updateTimerDisplay();
-            stopRestTimer(true, false);
-            startContinuousAlarm(timerMode);
-          } else {
-            timerRemainingSec = Math.ceil(diffMs / 1000);
-            updateTimerDisplay();
-          }
-        }, 200);
+        startTicker();
       }
 
       function updateTimerDisplay() {
@@ -2170,13 +2493,13 @@
         if ($('timerBarFill')) $('timerBarFill').style.width = `${pct}%`;
       }
 
-      function stopRestTimer(hideBox, shouldReleaseWakeLock) {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-        timerPaused = false;
-        if (shouldReleaseWakeLock !== false) releaseWakeLock();
+      function stopRestTimer(hideBox) {
+        stopTicker();
+        timerStatus = 'idle';
+        timerEndTime = 0;
+        persistTimerState();
+        teardownAlarmAudio();
+        releaseWakeLock();
         if (hideBox && $('restTimerBox')) $('restTimerBox').classList.add('hidden');
       }
 
@@ -2197,19 +2520,20 @@
       }
 
       function completeAndNextWithRest() {
-        unlockAlarmAudio();
+        primeAlarmAudioForGesture();
         closeCompleteModal();
         const saved = saveWeightRecord(true);
         if (!saved) return;
         completedSets = 0;
         renderSetProgress();
+        persistSessionState();
 
         if (selectedRoutineKey !== 'all' && routines[selectedRoutineKey]) {
           const list = routines[selectedRoutineKey].exercises;
           const loggedToday = getLoggedExercisesForSelectedDate();
           const nextEx = list.find(ex => !loggedToday.has(ex));
           if (nextEx) {
-            selectWeightExercise(nextEx);
+            selectWeightExercise(nextEx, true);
             startRestTimer(180, 'exercise');
             showToast(`다음 운동: ${nextEx} (3분 휴식 시작!)`);
             return;
@@ -2513,7 +2837,7 @@
       }
 
       // =========================================================
-      // STATS & BACKUP
+      // STATS, BACKUP & PWA FILES
       // =========================================================
       function renderStats() {
         const uniqueDays = new Set(records.map(r => r.date)).size;
@@ -2602,6 +2926,64 @@
         }
       }
 
+      function downloadManifest() {
+        try {
+          const manifest = {
+            name: 'IRON & PACE - 개인 운동 기록',
+            short_name: 'IRON&PACE',
+            start_url: './index.html',
+            display: 'standalone',
+            background_color: '#0d0f14',
+            theme_color: '#0d0f14',
+            icons: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+          };
+          const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/manifest+json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'manifest.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('manifest.json 다운로드 완료!');
+        } catch (e) {}
+      }
+
+      function downloadIconPng() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0d0f14';
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.fillStyle = '#c8ff00';
+          ctx.fillRect(116, 242, 280, 28);
+          ctx.fillRect(84, 168, 40, 176);
+          ctx.fillRect(134, 194, 30, 124);
+          ctx.fillRect(388, 168, 40, 176);
+          ctx.fillRect(348, 194, 30, 124);
+          ctx.fillStyle = '#00e5ff';
+          ctx.beginPath();
+          ctx.moveTo(282, 114);
+          ctx.lineTo(214, 268);
+          ctx.lineTo(266, 268);
+          ctx.lineTo(230, 398);
+          ctx.lineTo(314, 236);
+          ctx.lineTo(260, 236);
+          ctx.closePath();
+          ctx.fill();
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = 'icon-512.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('icon-512.png 다운로드 완료!');
+        } catch (e) {}
+      }
+
       // =========================================================
       // CENTRAL DELEGATED CLICK HANDLER (100% RELIABLE)
       // =========================================================
@@ -2621,9 +3003,10 @@
             selectedRoutineKey = btn.getAttribute('data-key') || 'day1';
             renderRoutineTabs();
             renderWeightQuickChips();
+            persistSessionState();
             break;
           case 'select-weight-ex':
-            selectWeightExercise(btn.getAttribute('data-ex') || '');
+            selectWeightExercise(btn.getAttribute('data-ex') || '', false);
             break;
           case 'apply-prev-weight':
             applyPrevWeight();
@@ -2636,6 +3019,7 @@
               let val = parseFloat(target.value) || 0;
               target.value = Math.max(minVal, Math.round((val + delta) * 10) / 10);
               updateWeightVolume();
+              persistSessionState();
             }
             break;
           }
@@ -2647,26 +3031,32 @@
               el.value = Math.max(1, Math.min(20, val + delta));
               updateWeightVolume();
               renderSetProgress();
+              persistSessionState();
             }
             break;
           }
+          case 'request-notif':
+            requestNotificationPermission();
+            break;
           case 'reset-sets':
             completedSets = 0;
             stopRestTimer(true);
             renderSetProgress();
+            persistSessionState();
             showToast('세트 진행 현황을 초기화했습니다.');
             break;
           case 'finish-set':
             handleFinishSet();
             break;
           case 'start-inter-rest':
-            unlockAlarmAudio();
+            primeAlarmAudioForGesture();
             startRestTimer(180, 'exercise');
             showToast('🔥 운동 간 3분 휴식 타이머 시작!');
             break;
           case 'test-alarm':
-            unlockAlarmAudio();
-            startContinuousAlarm(timerMode || 'set');
+            primeAlarmAudioForGesture();
+            startRestTimer(2, 'set');
+            showToast('🔊 2초 후 알람이 울립니다! 음악 볼륨 변화를 확인해 보세요.');
             break;
           case 'toggle-mute':
             timerMuted = !timerMuted;
@@ -2674,26 +3064,35 @@
             break;
           case 'adjust-timer': {
             const dSec = parseInt(btn.getAttribute('data-delta'), 10) || 0;
-            if (timerPaused) {
+            if (timerStatus === 'paused') {
               timerRemainingSec = Math.max(5, timerRemainingSec + dSec);
               timerTotalSec = Math.max(timerTotalSec, timerRemainingSec);
-            } else {
+            } else if (timerStatus === 'running') {
+              if (dSec > 0) primeAlarmAudioForGesture();
               timerEndTime = Math.max(Date.now() + 1000, timerEndTime + dSec * 1000);
               timerRemainingSec = Math.ceil((timerEndTime - Date.now()) / 1000);
               timerTotalSec = Math.max(timerTotalSec, timerRemainingSec);
             }
+            persistTimerState();
             updateTimerDisplay();
             break;
           }
           case 'toggle-pause-timer':
-            if (!timerInterval) break;
-            if (!timerPaused) {
-              timerPaused = true;
+            if (timerStatus === 'running') {
+              timerStatus = 'paused';
               timerRemainingSec = Math.max(1, Math.ceil((timerEndTime - Date.now()) / 1000));
+              timerEndTime = 0;
+              stopTicker();
+              releaseWakeLock();
+              persistTimerState();
               if ($('btnPauseResume')) $('btnPauseResume').textContent = '재개';
-            } else {
-              timerPaused = false;
+            } else if (timerStatus === 'paused') {
+              primeAlarmAudioForGesture();
+              timerStatus = 'running';
               timerEndTime = Date.now() + timerRemainingSec * 1000;
+              persistTimerState();
+              requestWakeLock();
+              startTicker();
               if ($('btnPauseResume')) $('btnPauseResume').textContent = '일시정지';
             }
             break;
@@ -2750,14 +3149,16 @@
             saveWeightRecord(false);
             completedSets = 0;
             renderSetProgress();
+            persistSessionState();
             break;
           case 'complete-add-set': {
-            unlockAlarmAudio();
+            primeAlarmAudioForGesture();
             closeCompleteModal();
             const el = $('weightSets');
             if (el) el.value = Math.min(20, (parseInt(el.value, 10) || 4) + 1);
             updateWeightVolume();
             renderSetProgress();
+            persistSessionState();
             startRestTimer(60, 'set');
             showToast('목표 세트가 1세트 추가되었습니다! (1분 휴식)');
             break;
@@ -2827,6 +3228,12 @@
           case 'export-json':
             exportJson();
             break;
+          case 'download-manifest':
+            downloadManifest();
+            break;
+          case 'download-icon':
+            downloadIconPng();
+            break;
           case 'load-sample':
             loadSampleData();
             break;
@@ -2854,10 +3261,11 @@
       }
 
       // =========================================================
-      // INITIALIZATION
+      // INITIALIZATION & LIFECYCLE RECONCILIATION
       // =========================================================
       function initApp() {
         initAlarmAudioAssets();
+        initTickerWorker();
         loadData();
         detectTodayRoutine();
 
@@ -2867,6 +3275,15 @@
 
         // Bind delegated click handler
         document.addEventListener('click', handleGlobalClick);
+
+        // Reconcile persisted timer on return from other apps / home screen / screen unlock
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            reconcilePersistedTimer();
+          }
+        });
+        window.addEventListener('pageshow', () => reconcilePersistedTimer());
+        window.addEventListener('focus', () => reconcilePersistedTimer());
 
         // Bind input/change listeners safely
         if ($('logDate')) {
@@ -2879,13 +3296,29 @@
             renderTodayList();
           });
         }
-        if ($('weightExerciseInput')) $('weightExerciseInput').addEventListener('input', onWeightExerciseChange);
-        if ($('weightKg')) $('weightKg').addEventListener('input', updateWeightVolume);
-        if ($('weightReps')) $('weightReps').addEventListener('input', updateWeightVolume);
+        if ($('weightExerciseInput')) {
+          $('weightExerciseInput').addEventListener('input', () => {
+            onWeightExerciseChange();
+            persistSessionState();
+          });
+        }
+        if ($('weightKg')) {
+          $('weightKg').addEventListener('input', () => {
+            updateWeightVolume();
+            persistSessionState();
+          });
+        }
+        if ($('weightReps')) {
+          $('weightReps').addEventListener('input', () => {
+            updateWeightVolume();
+            persistSessionState();
+          });
+        }
         if ($('weightSets')) {
           $('weightSets').addEventListener('input', () => {
             updateWeightVolume();
             renderSetProgress();
+            persistSessionState();
           });
         }
         if ($('cardioExerciseInput')) $('cardioExerciseInput').addEventListener('input', onCardioExerciseChange);
@@ -2925,19 +3358,23 @@
           });
         }
 
-        // Initial Render
-        renderRoutineTabs();
-        renderWeightQuickChips();
-        renderCardioQuickChips();
+        // Restore previous session if user switched apps & tapped home-screen icon
+        const restored = restoreSessionState();
+        if (!restored) {
+          const defaultEx = (routines[selectedRoutineKey] && routines[selectedRoutineKey].exercises[0]) || '인클라인 덤벨 프레스';
+          if ($('weightExerciseInput')) $('weightExerciseInput').value = defaultEx;
+        }
 
-        const defaultEx = (routines[selectedRoutineKey] && routines[selectedRoutineKey].exercises[0]) || '인클라인 덤벨 프레스';
-        if ($('weightExerciseInput')) $('weightExerciseInput').value = defaultEx;
+        setLogMode(currentLogMode);
+        switchTab(currentTab, true);
         onWeightExerciseChange();
         updateWeightVolume();
         updateCardioMetrics();
         renderSetProgress();
-        renderTodayList();
-        updateEmptyBanner();
+        updateNotifButtonUI();
+
+        // Seamlessly resume running timer or trigger missed alarm
+        reconcilePersistedTimer();
       }
 
       if (document.readyState === 'loading') {
